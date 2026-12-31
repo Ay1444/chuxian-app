@@ -26,7 +26,10 @@ jobs:
           java-version: '17'
 
       - name: 配置 Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v2
+
+      - name: 安装 cmdline-tools 与 platform-tools
+        run: sdkmanager "cmdline-tools;latest" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
       - name: 接受 Android SDK 许可
         run: yes | sdkmanager --licenses
