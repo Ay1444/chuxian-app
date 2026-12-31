@@ -28,6 +28,9 @@ jobs:
       - name: 配置 Android SDK
         uses: android-actions/setup-android@v3
 
+      - name: 接受 Android SDK 许可
+        run: yes | sdkmanager --licenses
+
       - name: 安装 npm 依赖
         run: npm install
 
