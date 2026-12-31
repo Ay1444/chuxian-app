@@ -1,0 +1,11 @@
+{
+  "appId": "cn.trae.chuxian",
+  "appName": "触弦",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": true
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}

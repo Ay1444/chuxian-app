@@ -1,0 +1,15 @@
+{
+  "name": "chuxian-app",
+  "version": "1.0.0",
+  "description": "触弦·移动乐器 - Capacitor Android 打包配置",
+  "private": true,
+  "scripts": {
+    "sync": "cap sync android",
+    "build:android": "cd android && ./gradlew assembleDebug"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/cli": "^6.2.0",
+    "@capacitor/core": "^6.2.0"
+  }
+}
