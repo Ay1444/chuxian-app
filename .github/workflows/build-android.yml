@@ -1,10 +1,14 @@
 name: Build Android APK (Debug)
 
 on:
-  workflow_dispatch:    # 手动触发
+  workflow_dispatch:
   push:
     branches: [main, master]
     paths: ['www/**', 'package.json', 'capacitor.config.json', '.github/workflows/**']
+
+env:
+  ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+  ANDROID_HOME: /usr/local/lib/android/sdk
 
 jobs:
   build:
@@ -25,14 +29,12 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: 配置 Android SDK
-        uses: android-actions/setup-android@v2
-
-      - name: 安装 cmdline-tools 与 platform-tools
-        run: sdkmanager "cmdline-tools;latest" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+      - name: 安装 Android SDK 组件
+        run: |
+          sdkmanager --sdk_root=$ANDROID_SDK_ROOT "cmdline-tools;latest" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
       - name: 接受 Android SDK 许可
-        run: yes | sdkmanager --licenses
+        run: yes | sdkmanager --sdk_root=$ANDROID_SDK_ROOT --licenses
 
       - name: 安装 npm 依赖
         run: npm install
