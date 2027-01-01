@@ -18,6 +18,10 @@ android {
         buildTypes {
             release {
                 signingConfig signingConfigs.release
+                // 开启 R8 混淆 + 资源压缩（Capacitor 反射类需保留，下面 keep 规则兜底）
+                minifyEnabled true
+                shrinkResources true
+                proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             }
         }
     }
