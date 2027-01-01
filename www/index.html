@@ -16831,7 +16831,15 @@ const Song = {
           recursive: true
         })
       }).then(function (result) {
+        const uri = result && result.uri ? result.uri : ''
         toast('✅ 已保存：' + name, 'success')
+        // 弹系统分享，让用户选「保存到文件」「微信」等把文件落到公共目录
+        const share = cap.Plugins && cap.Plugins.Share
+        if (share && uri) {
+          setTimeout(function () {
+            share.share({ title: name, files: [uri] }).catch(function () {})
+          }, 500)
+        }
       }).catch(function (err) {
         console.error('导出失败', err)
         toast('❌ 导出失败，详见控制台', 'error')
