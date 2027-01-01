@@ -29,12 +29,17 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
+      - name: 配置 Android SDK 环境变量
+        run: |
+          echo "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin" >> $GITHUB_PATH
+          echo "$ANDROID_SDK_ROOT/platform-tools" >> $GITHUB_PATH
+
       - name: 安装 Android SDK 组件
         run: |
-          sdkmanager --sdk_root=$ANDROID_SDK_ROOT "cmdline-tools;latest" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
       - name: 接受 Android SDK 许可
-        run: yes | sdkmanager --sdk_root=$ANDROID_SDK_ROOT --licenses
+        run: yes | sdkmanager --licenses
 
       - name: 安装 npm 依赖
         run: npm install
