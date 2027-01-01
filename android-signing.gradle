@@ -1,0 +1,17 @@
+// 签名配置（由 CI 注入，本地不参与签名）
+// 通过 workflow 把 chuxian.keystore 放到 android/app/ 下后，apply 本文件即可
+
+signingConfigs {
+    release {
+        storeFile file("chuxian.keystore")
+        storePassword "chuxian2027"
+        keyAlias "chuxian"
+        keyPassword "chuxian2027"
+    }
+}
+
+buildTypes {
+    release {
+        signingConfig signingConfigs.release
+    }
+}

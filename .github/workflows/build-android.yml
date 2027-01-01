@@ -1,10 +1,10 @@
-name: Build Android APK (Debug)
+name: Build Android APK (Signed)
 
 on:
   workflow_dispatch:
   push:
     branches: [main, master]
-    paths: ['www/**', 'package.json', 'capacitor.config.json', '.github/workflows/**']
+    paths: ['www/**', 'package.json', 'capacitor.config.json', '.github/workflows/**', 'android-signing.gradle']
 
 env:
   ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
@@ -52,18 +52,44 @@ jobs:
       - name: 同步 web 资源到 Android
         run: npx cap sync android
 
+      - name: 解码签名 keystore
+        run: |
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > android/app/chuxian.keystore
+          ls -la android/app/chuxian.keystore
+
+      - name: 注入签名配置与版本号
+        working-directory: android
+        run: |
+          # 把 android-signing.gradle apply 到 app/build.gradle 末尾
+          echo "" >> app/build.gradle
+          echo "apply from: '../android-signing.gradle'" >> app/build.gradle
+
+          # 版本号 = GitHub run_number
+          sed -i 's/versionCode 1/versionCode ${{ github.run_number }}/' app/build.gradle
+          sed -i 's/versionName "1.0"/versionName "1.0.${{ github.run_number }}"/' app/build.gradle
+
+          # 验证
+          echo "=== build.gradle 末尾 ==="
+          tail -10 app/build.gradle
+          echo "=== versionCode ==="
+          grep "versionCode" app/build.gradle
+
       - name: 给 gradlew 加执行权限
         run: chmod +x android/gradlew
 
-      - name: 构建 Debug APK
+      - name: 构建 Signed Release APK
         working-directory: android
-        run: ./gradlew assembleDebug --no-daemon
+        run: ./gradlew assembleRelease --no-daemon
+
+      - name: 重命名 APK
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk chuxian-v${{ github.run_number }}.apk
 
       - name: 上传 APK 产物
         uses: actions/upload-artifact@v4
         with:
-          name: chuxian-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: chuxian-release-apk
+          path: chuxian-v${{ github.run_number }}.apk
           retention-days: 30
 
       - name: 发布到 GitHub Releases
@@ -72,12 +98,13 @@ jobs:
           tag_name: v${{ github.run_number }}
           name: v${{ github.run_number }} (Build #${{ github.run_number }})
           body: |
-            自动构建 Debug APK。
+            自动构建 Signed Release APK（同签名，可覆盖安装）。
             - 触发分支: ${{ github.ref_name }}
             - 触发用户: ${{ github.actor }}
             - 运行号: #${{ github.run_number }}
+            - 版本号: 1.0.${{ github.run_number }}
             - 提交: ${{ github.sha }}
           files: |
-            android/app/build/outputs/apk/debug/app-debug.apk
+            chuxian-v${{ github.run_number }}.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
