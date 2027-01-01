@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <rect width="1024" height="1024" fill="#1a1408"/>
+  <!-- 钢琴键盘形状 -->
+  <rect x="200" y="300" width="624" height="424" rx="40" fill="#f4c66a"/>
+  <!-- 琴键分隔线 -->
+  <line x1="304" y1="300" x2="304" y2="724" stroke="#1a1408" stroke-width="8"/>
+  <line x1="408" y1="300" x2="408" y2="724" stroke="#1a1408" stroke-width="8"/>
+  <line x1="512" y1="300" x2="512" y2="724" stroke="#1a1408" stroke-width="8"/>
+  <line x1="616" y1="300" x2="616" y2="724" stroke="#1a1408" stroke-width="8"/>
+  <line x1="720" y1="300" x2="720" y2="724" stroke="#1a1408" stroke-width="8"/>
+  <!-- 黑键 -->
+  <rect x="262" y="300" width="84" height="240" fill="#1a1408"/>
+  <rect x="366" y="300" width="84" height="240" fill="#1a1408"/>
+  <rect x="470" y="300" width="84" height="240" fill="#1a1408"/>
+  <rect x="574" y="300" width="84" height="240" fill="#1a1408"/>
+</svg>
