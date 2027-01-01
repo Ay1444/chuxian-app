@@ -16831,13 +16831,12 @@ const Song = {
           recursive: true
         })
       }).then(function (result) {
-        const savedPath = (result && result.uri) || ('Documents/chuxian/' + name)
-        toast('已保存：' + savedPath, 'success')
+        toast('已保存：文档/chuxian/' + name + '，可在文件管理器查看', 'success')
         // 弹出分享菜单（可选）
         const share = cap.Plugins && cap.Plugins.Share
-        if (share) {
+        if (share && result && result.uri) {
           setTimeout(function () {
-            share.share({ title: name, url: result && result.uri }).catch(function () {})
+            share.share({ title: name, url: result.uri }).catch(function () {})
           }, 600)
         }
       }).catch(function (err) {
