@@ -85,14 +85,14 @@ jobs:
           echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > android/app/chuxian.keystore
           ls -la android/app/chuxian.keystore
 
-      - name: 生成应用图标
+      - name: 复制应用图标（预生成 PNG）
         run: |
-          which convert || sudo apt-get install -y imagemagick librsvg2-dev
           mkdir -p android/app/src/main/res/mipmap-{mdpi,hdpi,xhdpi,xxhdpi,xxxhdpi}
-          declare -A sizes=( [mdpi]=48 [hdpi]=72 [xhdpi]=96 [xxhdpi]=144 [xxxhdpi]=192 )
-          for d in "${!sizes[@]}"; do
-            convert -background none icon.svg -resize ${sizes[$d]}x${sizes[$d]} android/app/src/main/res/mipmap-$d/ic_launcher.png
-          done
+          cp icons/ic_launcher-mdpi.png android/app/src/main/res/mipmap-mdpi/ic_launcher.png
+          cp icons/ic_launcher-hdpi.png android/app/src/main/res/mipmap-hdpi/ic_launcher.png
+          cp icons/ic_launcher-xhdpi.png android/app/src/main/res/mipmap-xhdpi/ic_launcher.png
+          cp icons/ic_launcher-xxhdpi.png android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png
+          cp icons/ic_launcher-xxxhdpi.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
           ls -la android/app/src/main/res/mipmap-xxhdpi/
 
       - name: 注入签名配置与版本号
