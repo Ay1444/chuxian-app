@@ -63,14 +63,20 @@ jobs:
       - name: 同步 web 资源到 Android
         run: npx cap sync android
 
-      # 注入录音权限（录音模块需要）
-      - name: 注入录音权限
+      # 注入录音 + 存储权限
+      - name: 注入录音与存储权限
         run: |
           MANIFEST=android/app/src/main/AndroidManifest.xml
-          # 在 <application> 之前插入权限声明（若不存在）
-          if ! grep -q 'android.permission.RECORD_AUDIO' "$MANIFEST"; then
-            sed -i 's|<application>|<uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />\n\n    <application>|' "$MANIFEST"
-          fi
+          inject_perm() {
+            if ! grep -q "android:name=\"android.permission.$1\"" "$MANIFEST"; then
+              sed -i "s|<application>|<uses-permission android:name=\"android.permission.$1\" />\n    <application>|" "$MANIFEST"
+            fi
+          }
+          inject_perm RECORD_AUDIO
+          inject_perm MODIFY_AUDIO_SETTINGS
+          inject_perm READ_EXTERNAL_STORAGE
+          inject_perm WRITE_EXTERNAL_STORAGE
+          inject_perm READ_MEDIA_AUDIO
           echo "=== 权限声明 ==="
           grep -E 'uses-permission' "$MANIFEST"
 

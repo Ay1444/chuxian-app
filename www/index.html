@@ -16827,11 +16827,11 @@ const Song = {
         return fs.writeFile({
           path: 'chuxian/' + name,
           data: base64,
-          directory: 'DOCUMENTS',
+          directory: 'EXTERNAL',
           recursive: true
         })
       }).then(function (result) {
-        toast('已保存：文档/chuxian/' + name + '，可在文件管理器查看', 'success')
+        toast('已保存：Android/data/cn.trae.chuxian/files/chuxian/' + name, 'success')
       }).catch(function (err) {
         console.error('导出失败', err)
         toast('导出失败：' + (err && err.message || err), 'error')
