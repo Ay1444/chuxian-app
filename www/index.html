@@ -1824,6 +1824,13 @@ window.APP_CONFIG = APP_CONFIG;
   #mod-fusion .fu-row .s.ok{ color:#5be08a; }
   #mod-fusion .fu-row .s.bad{ color:#ff6b6b; }
   #mod-fusion .fu-badge{ display:inline-block; min-width:38px; text-align:center; padding:1px 6px; border-radius:6px; font-size:11px; background:rgba(244,198,106,.13); border:1px solid rgba(244,198,106,.25); color:#f0d9a8; }
+
+  /* 全局底部 Tab 导航 */
+  .bottom-nav{ position:fixed; left:0; right:0; bottom:0; z-index:9999; display:flex; background:#1a1408; border-top:1px solid rgba(244,198,106,.25); padding:6px 0 calc(6px + env(safe-area-inset-bottom)); }
+  .bottom-nav .bn-btn{ flex:1; display:flex; flex-direction:column; align-items:center; gap:2px; padding:6px 0; background:transparent; border:none; color:#85808d; font-size:11px; cursor:pointer; }
+  .bottom-nav .bn-btn .bn-icon{ font-size:20px; line-height:1; }
+  .bottom-nav .bn-btn.active{ color:#f4c66a; }
+  #app{ padding-bottom:64px; }
 </style>
 </head>
 <body>
@@ -2791,6 +2798,11 @@ window.APP_CONFIG = APP_CONFIG;
       </svg>架子鼓</button>
   </nav>
 </div>
+<nav class="bottom-nav" id="bottomNav">
+  <button class="bn-btn active" data-tab="play"><span class="bn-icon">🎹</span><span>弹奏</span></button>
+  <button class="bn-btn" data-tab="song"><span class="bn-icon">🎵</span><span>曲谱</span></button>
+  <button class="bn-btn" data-tab="mine"><span class="bn-icon">👤</span><span>我的</span></button>
+</nav>
 <div class="tabmenu" id="tabMenu"><div class="tabmenu-inner" id="tabMenuList"></div></div>
 <div id="toast"></div>
 <div class="beat-flash" id="beatFlash"></div>
@@ -7409,7 +7421,7 @@ function buildModule() {
       <p class="sg-copyright-note">${CHART_NOTICE}</p>
       <div class="sg-searchrow"><button class="sg-back" data-action="back" aria-label="返回上一级">←</button><div class="sg-search-toggle" data-role="search-toggle"><button data-action="search-mode" data-mode="local" class="on">本地</button><button data-action="search-mode" data-mode="external">外部</button></div><input type="search" data-role="search" placeholder="搜歌名、歌手或标签" aria-label="搜索曲库"><button data-action="external-search" data-role="external-search" hidden>搜索</button><button data-action="import-chart">+ 导入</button><input type="file" data-role="chart-file" accept=".json,application/json" hidden><input type="file" data-role="midi-file" accept=".mid,.midi,audio/midi" hidden><input type="file" data-role="audio-file" accept=".mp3,.wav,audio/mpeg,audio/wav" hidden></div>
       <div class="sg-search-toggle sg-search-type" data-role="search-type" hidden><button data-action="search-type" data-type="all" class="on">全部</button><button data-action="search-type" data-type="lyric">歌词</button><button data-action="search-type" data-type="midi">MIDI</button><button data-action="search-type" data-type="accompaniment">伴奏</button><button data-action="search-type" data-type="tab">曲谱</button></div>
-      <div class="sg-actions" style="margin:0 0 10px"><button data-action="open-external-score">搜索曲谱</button><button data-nav="mine" style="font-size:11px;padding:4px 10px">我的</button><button data-nav="about" style="font-size:11px;padding:4px 10px">关于</button><button data-nav="settings" style="font-size:11px;padding:4px 10px">设置</button></div>
+      <div class="sg-actions" style="margin:0 0 10px"><button data-action="open-external-score">搜索曲谱</button></div>
       <div class="sg-chips" data-role="difficulty"><button class="on" data-difficulty="0">全部</button><button data-difficulty="1">⭐入门</button><button data-difficulty="2">⭐⭐进阶</button><button data-difficulty="3">⭐⭐⭐挑战</button></div>
       <div class="sg-sortrow"><span>排序</span><select data-role="sort" aria-label="曲库排序"><option value="default">默认</option><option value="difficulty">难度</option><option value="duration">时长</option><option value="rating-desc">评分从高到低</option><option value="rating-asc">评分从低到高</option></select><span data-role="song-count"></span></div>
       <div class="sg-import-status" data-role="import-status" role="status"></div>
@@ -7475,7 +7487,7 @@ function buildModule() {
     </div>
   </section>
   <section class="sg-view" data-view="settings">
-    <div class="sg-head"><button class="sg-iconbtn" data-action="settings-back">←</button><h2>跟弹设置</h2></div>
+    <div class="sg-head"><button class="sg-iconbtn" data-nav="mine" aria-label="返回我的">←</button><h2>跟弹设置</h2></div>
     <div class="sg-scroll">
       <div class="sg-setting"><label>乐器<select data-setting="instrument"><option value="guitar">吉他</option><option value="piano">钢琴</option></select></label></div>
       <div class="sg-setting" data-role="timbre-setting"><label>吉他音色<select data-setting="timbre"><option value="nylonGuitar">尼龙弦</option><option value="steelGuitar">钢弦</option><option value="electricGuitar">电吉他</option></select></label></div>
@@ -7510,8 +7522,8 @@ function buildModule() {
       </div>
     </div>
   </section>
-  <section class="sg-view" data-view="mine"><div class="sg-head"><button class="sg-iconbtn" data-action="back-to-library" aria-label="返回曲库">←</button><h2>我的练习</h2></div><div class="sg-scroll"><div class="a2hs-card" data-role="a2hs-card" hidden><div class="a2hs-card-icon">📱</div><div class="a2hs-card-text"><b>安装到桌面</b><span>离线使用，全屏体验</span></div><button type="button" data-action="a2hs-install" class="a2hs-card-btn">安装</button><button type="button" data-action="a2hs-close" class="a2hs-card-close" aria-label="关闭">×</button></div><div class="sg-stat-grid"><div class="sg-stat"><b data-role="week-time">0 秒</b><span>本周总时长</span></div><div class="sg-stat"><b data-role="history-count">0</b><span>已保存练习记录</span></div></div><h3 class="sg-section-title">最常练 Top 5</h3><div data-role="top-songs"></div><h3 class="sg-section-title">最近 20 条</h3><div data-role="history-list"></div></div></section>
-  <section class="sg-view" data-view="about"><div class="sg-head"><button class="sg-iconbtn" data-action="back-to-library" aria-label="返回曲库">←</button><h2>关于歌曲跟弹</h2></div><div class="sg-scroll"><p class="sg-sub">曲谱负责和弦、段落和数字 MIDI 旋律。所有声音都在本地合成，练习记录也只放在本机。</p><h3 class="sg-section-title">曲谱声明</h3><div class="sg-about">${CHART_NOTICE}</div><h3 class="sg-section-title">歌词声明</h3><div class="sg-about" data-role="lyric-notice-about"></div></div></section>
+  <section class="sg-view" data-view="mine"><div class="sg-head"><h2>我的</h2></div><div class="sg-scroll"><div class="a2hs-card" data-role="a2hs-card" hidden><div class="a2hs-card-icon">📱</div><div class="a2hs-card-text"><b>安装到桌面</b><span>离线使用，全屏体验</span></div><button type="button" data-action="a2hs-install" class="a2hs-card-btn">安装</button><button type="button" data-action="a2hs-close" class="a2hs-card-close" aria-label="关闭">×</button></div><div class="sg-actions" style="margin:0 0 12px"><button data-nav="settings" style="flex:1">⚙ 跟弹设置</button><button data-nav="about" style="flex:1">ℹ 关于</button></div><div class="sg-stat-grid"><div class="sg-stat"><b data-role="week-time">0 秒</b><span>本周总时长</span></div><div class="sg-stat"><b data-role="history-count">0</b><span>已保存练习记录</span></div></div><h3 class="sg-section-title">最常练 Top 5</h3><div data-role="top-songs"></div><h3 class="sg-section-title">最近 20 条</h3><div data-role="history-list"></div></div></section>
+  <section class="sg-view" data-view="about"><div class="sg-head"><button class="sg-iconbtn" data-nav="mine" aria-label="返回我的">←</button><h2>关于歌曲跟弹</h2></div><div class="sg-scroll"><p class="sg-sub">曲谱负责和弦、段落和数字 MIDI 旋律。所有声音都在本地合成，练习记录也只放在本机。</p><h3 class="sg-section-title">曲谱声明</h3><div class="sg-about">${CHART_NOTICE}</div><h3 class="sg-section-title">歌词声明</h3><div class="sg-about" data-role="lyric-notice-about"></div></div></section>
   <section class="sg-view" data-view="lyrics"><div class="sg-head"><button class="sg-iconbtn" data-action="lyrics-back">←</button><h2>导入或搜索歌词</h2><span class="help-icon sg-help" data-help="song_lyric">?</span></div><div class="sg-scroll"><p class="sg-sub" data-role="lyrics-song"></p><div class="sg-lyric-form"><input type="text" data-role="lyric-title" placeholder="歌名" aria-label="搜索歌名"><input type="text" data-role="lyric-artist" placeholder="歌手" aria-label="搜索歌手"><button type="button" class="sg-advanced-toggle" data-action="toggle-advanced" data-role="advanced-toggle">高级搜索 ▾</button><div class="sg-advanced" data-role="advanced-panel" hidden><input type="search" data-role="lyric-query" placeholder="歌词片段（搜不到歌名时用）" aria-label="歌词片段搜索"></div><button data-action="do-search-lyrics" data-role="search-button">开始搜索</button></div><div class="sg-sub" data-role="lyric-search-status">会先看本机有没有缓存。只有你点搜索，才会联网请求。</div><div data-role="lyric-results"></div><button data-action="fallback-lyrics" data-role="fallback-button" hidden>没找到同步歌词？试试静态歌词兜底</button></div></section>
   <footer class="sg-footer">本工具仅用于乐器练习与个人学习，不提供任何版权音频内容</footer>
   <div class="sg-notice" data-role="notice" hidden><div class="sg-notice-card"><h3>关于歌词</h3><p data-role="notice-text"></p><button data-action="notice-ok">知道了</button></div></div>
@@ -24110,12 +24122,27 @@ const Song = {
     if (m !== 'ear') RT.stopAll();
     if (m !== 'multi') AI.close();
     syncTabMenu();
+    /* 底部 Tab 高亮联动 */
+    const bnMap = { play: 'play', rec: 'play', chord: 'play', multi: 'play', ai: 'play', piano: 'play', metro: 'play', tuner: 'play', ear: 'play', song: 'song', fusion: 'play' };
+    const bnTab = document.querySelector('.bottom-nav .bn-btn[data-tab="' + (bnMap[m] || 'play') + '"]');
+    document.querySelectorAll('.bottom-nav .bn-btn').forEach(function (b) { b.classList.toggle('active', b === bnTab); });
   }
 
   $('modTabs').addEventListener('click', function (e) {
     const btn = e.target.closest('.mtab');
     if (!btn) return;
     setModule(btn.dataset.module);
+  });
+
+  /* 底部全局 Tab 导航 */
+  document.querySelectorAll('.bottom-nav .bn-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const tab = btn.dataset.tab;
+      if (tab === 'play') setModule('play');
+      else if (tab === 'song') { setModule('song'); setTimeout(function () { showView('library'); }, 50); }
+      else if (tab === 'mine') { setModule('song'); setTimeout(function () { showView('mine'); }, 50); }
+      document.querySelectorAll('.bottom-nav .bn-btn').forEach(function (b) { b.classList.toggle('active', b === btn); });
+    });
   });
 
   /* 窄屏：标签条溢出时收进「⋯」菜单 */
