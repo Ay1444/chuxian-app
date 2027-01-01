@@ -13,6 +13,8 @@ env:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
       - name: 检出代码
@@ -63,3 +65,19 @@ jobs:
           name: chuxian-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
+
+      - name: 发布到 GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ github.run_number }}
+          name: v${{ github.run_number }} (Build #${{ github.run_number }})
+          body: |
+            自动构建 Debug APK。
+            - 触发分支: ${{ github.ref_name }}
+            - 触发用户: ${{ github.actor }}
+            - 运行号: #${{ github.run_number }}
+            - 提交: ${{ github.sha }}
+          files: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
