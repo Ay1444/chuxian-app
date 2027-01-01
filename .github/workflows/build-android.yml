@@ -72,7 +72,9 @@ jobs:
           MANIFEST=android/app/src/main/AndroidManifest.xml
           inject_perm() {
             if ! grep -q "android:name=\"android.permission.$1\"" "$MANIFEST"; then
-              sed -i "s|<application>|<uses-permission android:name=\"android.permission.$1\" />\n    <application>|" "$MANIFEST"
+              # 注意：Capacitor 的 manifest 是 <application 后换行跟属性，不能匹配 <application>
+              # 用 0,/pattern/ 只替换第一次出现的 <application 前缀行
+              sed -i "0,/<application/s|<application|<uses-permission android:name=\"android.permission.$1\" />\n    <application|" "$MANIFEST"
             fi
           }
           inject_perm RECORD_AUDIO
@@ -82,6 +84,12 @@ jobs:
           inject_perm READ_MEDIA_AUDIO
           echo "=== 权限声明 ==="
           grep -E 'uses-permission' "$MANIFEST"
+          # 强校验：RECORD_AUDIO 必须注入成功，否则构建失败
+          if ! grep -q 'RECORD_AUDIO' "$MANIFEST"; then
+            echo "ERROR: RECORD_AUDIO 注入失败！"
+            cat "$MANIFEST"
+            exit 1
+          fi
 
           # 启动屏：替换 manifest 的 theme 为 SplashTheme（继承 AppTheme.NoActionBarLaunch，只改背景色）
           sed -i 's|android:theme="@style/AppTheme.NoActionBarLaunch"|android:theme="@style/SplashTheme"|g' "$MANIFEST"
