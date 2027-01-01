@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main, master]
-    paths: ['www/**', 'package.json', 'capacitor.config.json', '.github/workflows/**', 'android-signing.gradle']
+    paths: ['www/**', 'package.json', 'capacitor.config.json', '.github/workflows/**', 'android-signing.gradle', 'icons/**', 'proguard-rules.pro']
 
 env:
   ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
@@ -87,16 +87,6 @@ jobs:
           echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > android/app/chuxian.keystore
           ls -la android/app/chuxian.keystore
 
-      - name: 复制应用图标（预生成 PNG）
-        run: |
-          mkdir -p android/app/src/main/res/mipmap-{mdpi,hdpi,xhdpi,xxhdpi,xxxhdpi}
-          cp icons/ic_launcher-mdpi.png android/app/src/main/res/mipmap-mdpi/ic_launcher.png
-          cp icons/ic_launcher-hdpi.png android/app/src/main/res/mipmap-hdpi/ic_launcher.png
-          cp icons/ic_launcher-xhdpi.png android/app/src/main/res/mipmap-xhdpi/ic_launcher.png
-          cp icons/ic_launcher-xxhdpi.png android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png
-          cp icons/ic_launcher-xxxhdpi.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
-          ls -la android/app/src/main/res/mipmap-xxhdpi/
-
       - name: 注入签名配置与版本号
         working-directory: android
         run: |
@@ -119,6 +109,24 @@ jobs:
 
       - name: 给 gradlew 加执行权限
         run: chmod +x android/gradlew
+
+      - name: 复制应用图标（构建前最后一步，防止被覆盖）
+        run: |
+          mkdir -p android/app/src/main/res/mipmap-{mdpi,hdpi,xhdpi,xxhdpi,xxxhdpi}
+          cp icons/ic_launcher-mdpi.png android/app/src/main/res/mipmap-mdpi/ic_launcher.png
+          cp icons/ic_launcher-hdpi.png android/app/src/main/res/mipmap-hdpi/ic_launcher.png
+          cp icons/ic_launcher-xhdpi.png android/app/src/main/res/mipmap-xhdpi/ic_launcher.png
+          cp icons/ic_launcher-xxhdpi.png android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png
+          cp icons/ic_launcher-xxxhdpi.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+          # 删掉 adaptive icon XML，强制系统用 PNG（否则桌面显示默认蓝图标）
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26/
+          # roundIcon 也复制
+          for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            cp android/app/src/main/res/mipmap-$d/ic_launcher.png android/app/src/main/res/mipmap-$d/ic_launcher_round.png
+          done
+          echo "=== 最终图标 ==="
+          ls -la android/app/src/main/res/mipmap-xxhdpi/
+          ls -la android/app/src/main/res/mipmap-anydpi-v26/ 2>&1 || echo "adaptive XML 已删除 ✓"
 
       - name: 构建 Signed Release APK
         working-directory: android
