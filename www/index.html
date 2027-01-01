@@ -6547,12 +6547,7 @@ function exportCustomSongs() {
   try {
     const raw = getCustomSongsRaw();
     const blob = new Blob([JSON.stringify(raw, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'chuxian_custom_songs.json';
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadBlob(blob, 'chuxian_custom_songs.json');
     return { success: true, message: `已导出 ${raw.length} 首自定义曲目` };
   } catch (e) {
     return { success: false, message: '导出失败：' + (e.message || e) };
@@ -16441,15 +16436,7 @@ const Song = {
         bDown.className = 'rbtn';
         bDown.innerHTML = ICON_DL;
         bDown.addEventListener('click', function () {
-          const url = URL.createObjectURL(rec.blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = rec.name + '.wav';
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
-          toast('已导出 ' + rec.name + '.wav');
+          downloadBlob(rec.blob, rec.name + '.wav');
         });
 
         const bImp = document.createElement('button');
@@ -16825,6 +16812,41 @@ const Song = {
     return 'hat';
   }
   function downloadBlob(blob, name) {
+    // Capacitor 环境：走原生 Filesystem 存到应用文档目录
+    const cap = window.Capacitor
+    const fs = cap && cap.Plugins && cap.Plugins.Filesystem
+    if (fs) {
+      blob.arrayBuffer().then(function (buf) {
+        // ArrayBuffer → base64
+        const bytes = new Uint8Array(buf)
+        let binary = ''
+        for (let i = 0; i < bytes.length; i += 0x8000) {
+          binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000))
+        }
+        const base64 = btoa(binary)
+        return fs.writeFile({
+          path: 'chuxian/' + name,
+          data: base64,
+          directory: 'DOCUMENTS',
+          recursive: true
+        })
+      }).then(function (result) {
+        const savedPath = (result && result.uri) || ('Documents/chuxian/' + name)
+        toast('已保存：' + savedPath, 'success')
+        // 弹出分享菜单（可选）
+        const share = cap.Plugins && cap.Plugins.Share
+        if (share) {
+          setTimeout(function () {
+            share.share({ title: name, url: result && result.uri }).catch(function () {})
+          }, 600)
+        }
+      }).catch(function (err) {
+        console.error('导出失败', err)
+        toast('导出失败：' + (err && err.message || err), 'error')
+      })
+      return
+    }
+    // 浏览器环境：走原 <a download> 逻辑
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = name;
@@ -24949,15 +24971,8 @@ function fuExportMerged() {
   try {
     const bytes = fuEncodeMerged(result, { mode });
     const blob = new Blob([bytes], { type: 'audio/midi' });
-    const url = URL.createObjectURL(blob);
     const stamp = fuTimestamp();
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `merged_${stamp}.mid`;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    downloadBlob(blob, `merged_${stamp}.mid`);
     const lowCount = melodyKept.filter((note) => !fuIsHighConfidence(note.confidence)).length;
     if (mode === 'all') fuToast(`已导出 merged_${stamp}.mid（按置信度加权音量，含 ${lowCount} 个低置信度音符）`);
     else fuToast(`已导出 merged_${stamp}.mid（${melodyKept.length} 个旋律音符）`);
