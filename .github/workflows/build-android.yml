@@ -92,21 +92,17 @@ jobs:
         run: |
           VALUES=android/app/src/main/res/values
           mkdir -p "$VALUES"
-          cat > "$VALUES/styles.xml" << 'EOF'
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <style name="SplashTheme" parent="Theme.AppCompat.NoActionBar">
-        <item name="android:windowBackground">@color/splash_bg</item>
-        <item name="android:statusBarColor">@color/splash_bg</item>
-    </style>
-</resources>
-EOF
-          cat > "$VALUES/colors.xml" << 'EOF'
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <color name="splash_bg">#1a1408</color>
-</resources>
-EOF
+          echo '<?xml version="1.0" encoding="utf-8"?>' > "$VALUES/styles.xml"
+          echo '<resources>' >> "$VALUES/styles.xml"
+          echo '  <style name="SplashTheme" parent="Theme.AppCompat.NoActionBar">' >> "$VALUES/styles.xml"
+          echo '    <item name="android:windowBackground">@color/splash_bg</item>' >> "$VALUES/styles.xml"
+          echo '    <item name="android:statusBarColor">@color/splash_bg</item>' >> "$VALUES/styles.xml"
+          echo '  </style>' >> "$VALUES/styles.xml"
+          echo '</resources>' >> "$VALUES/styles.xml"
+          echo '<?xml version="1.0" encoding="utf-8"?>' > "$VALUES/colors.xml"
+          echo '<resources>' >> "$VALUES/colors.xml"
+          echo '  <color name="splash_bg">#1a1408</color>' >> "$VALUES/colors.xml"
+          echo '</resources>' >> "$VALUES/colors.xml"
           echo "=== styles.xml ==="
           cat "$VALUES/styles.xml"
           echo "=== colors.xml ==="
