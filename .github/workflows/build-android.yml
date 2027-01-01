@@ -104,7 +104,8 @@ jobs:
           echo "apply from: '../../android-signing.gradle'" >> app/build.gradle
 
           # 复制 proguard 规则到 app 目录（minify 引用）
-          cp ../../proguard-rules.pro app/proguard-rules.pro
+          # 注意：working-directory 是 android/，所以 ../ 才是仓库根（Gradle 的 ../../ 是因为 build.gradle 在 android/app/）
+          cp ../proguard-rules.pro app/proguard-rules.pro
 
           sed -i 's/versionCode 1/versionCode ${{ github.run_number }}/' app/build.gradle
           sed -i 's/versionName "1.0"/versionName "1.0.${{ github.run_number }}"/' app/build.gradle
