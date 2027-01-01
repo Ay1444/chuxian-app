@@ -16832,13 +16832,6 @@ const Song = {
         })
       }).then(function (result) {
         toast('已保存：文档/chuxian/' + name + '，可在文件管理器查看', 'success')
-        // 弹出分享菜单（可选）
-        const share = cap.Plugins && cap.Plugins.Share
-        if (share && result && result.uri) {
-          setTimeout(function () {
-            share.share({ title: name, url: result.uri }).catch(function () {})
-          }, 600)
-        }
       }).catch(function (err) {
         console.error('导出失败', err)
         toast('导出失败：' + (err && err.message || err), 'error')
