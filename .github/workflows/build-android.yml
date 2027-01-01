@@ -15,6 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      issues: write
 
     steps:
       - name: 检出代码
@@ -81,6 +82,35 @@ jobs:
           inject_perm READ_MEDIA_AUDIO
           echo "=== 权限声明 ==="
           grep -E 'uses-permission' "$MANIFEST"
+
+          # 启动屏：设置 theme 背景为黑色（消除白屏闪烁）
+          if grep -q 'android:theme=' "$MANIFEST"; then
+            sed -i 's|android:theme="@style/AppTheme"|android:theme="@style/SplashTheme"|' "$MANIFEST"
+          fi
+
+      - name: 注入启动屏主题
+        run: |
+          VALUES=android/app/src/main/res/values
+          mkdir -p "$VALUES"
+          cat > "$VALUES/styles.xml" << 'EOF'
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="SplashTheme" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/splash_bg</item>
+        <item name="android:statusBarColor">@color/splash_bg</item>
+    </style>
+</resources>
+EOF
+          cat > "$VALUES/colors.xml" << 'EOF'
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="splash_bg">#1a1408</color>
+</resources>
+EOF
+          echo "=== styles.xml ==="
+          cat "$VALUES/styles.xml"
+          echo "=== colors.xml ==="
+          cat "$VALUES/colors.xml"
 
       - name: 解码签名 keystore
         run: |
@@ -184,3 +214,19 @@ jobs:
             chuxian.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: 构建失败通知
+        if: failure()
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const runUrl = `https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const issueBody = `## ⚠️ 构建失败\n\n- 运行号: #${{ github.run_number }}\n- 触发: ${{ github.event_name }}\n- 提交: ${{ github.sha }}\n- 分支: ${{ github.ref_name }}\n\n[查看日志](${runUrl})\n\n自动通知，构建成功后可关闭。`;
+            await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: `[Build #${{ github.run_number }}] 构建失败`,
+              body: issueBody,
+              labels: []
+            });
