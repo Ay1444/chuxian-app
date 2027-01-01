@@ -16831,10 +16831,10 @@ const Song = {
           recursive: true
         })
       }).then(function (result) {
-        toast('已保存：Android/data/cn.trae.chuxian/files/chuxian/' + name, 'success')
+        toast('✅ 已保存：' + name, 'success')
       }).catch(function (err) {
         console.error('导出失败', err)
-        toast('导出失败：' + (err && err.message || err), 'error')
+        toast('❌ 导出失败，详见控制台', 'error')
       })
       return
     }
