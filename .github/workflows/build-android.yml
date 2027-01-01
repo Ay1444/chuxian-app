@@ -31,6 +31,17 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
+      # 缓存 Gradle 依赖，每次构建省 3 分钟
+      - name: 缓存 Gradle 依赖
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
+
       - name: 配置 Android SDK 环境变量
         run: |
           echo "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin" >> $GITHUB_PATH
@@ -52,6 +63,17 @@ jobs:
       - name: 同步 web 资源到 Android
         run: npx cap sync android
 
+      # 注入录音权限（录音模块需要）
+      - name: 注入录音权限
+        run: |
+          MANIFEST=android/app/src/main/AndroidManifest.xml
+          # 在 <application> 之前插入权限声明（若不存在）
+          if ! grep -q 'android.permission.RECORD_AUDIO' "$MANIFEST"; then
+            sed -i 's|<application>|<uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />\n\n    <application>|' "$MANIFEST"
+          fi
+          echo "=== 权限声明 ==="
+          grep -E 'uses-permission' "$MANIFEST"
+
       - name: 解码签名 keystore
         run: |
           echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > android/app/chuxian.keystore
@@ -60,16 +82,12 @@ jobs:
       - name: 注入签名配置与版本号
         working-directory: android
         run: |
-          # 把 android-signing.gradle apply 到 app/build.gradle 末尾
-          # 注意：apply from 路径相对 app/build.gradle 所在目录（android/app/），所以要 ../../ 才能到仓库根目录
           echo "" >> app/build.gradle
           echo "apply from: '../../android-signing.gradle'" >> app/build.gradle
 
-          # 版本号 = GitHub run_number
           sed -i 's/versionCode 1/versionCode ${{ github.run_number }}/' app/build.gradle
           sed -i 's/versionName "1.0"/versionName "1.0.${{ github.run_number }}"/' app/build.gradle
 
-          # 验证
           echo "=== build.gradle 末尾 ==="
           tail -10 app/build.gradle
           echo "=== versionCode ==="
@@ -82,15 +100,17 @@ jobs:
         working-directory: android
         run: ./gradlew assembleRelease --no-daemon
 
-      - name: 重命名 APK
+      # 固定文件名 chuxian.apk，支持 releases/latest/download/chuxian.apk 一键下载
+      - name: 重命名 APK（固定文件名）
         run: |
-          cp android/app/build/outputs/apk/release/app-release.apk chuxian-v${{ github.run_number }}.apk
+          cp android/app/build/outputs/apk/release/app-release.apk chuxian.apk
+          ls -la chuxian.apk
 
       - name: 上传 APK 产物
         uses: actions/upload-artifact@v4
         with:
           name: chuxian-release-apk
-          path: chuxian-v${{ github.run_number }}.apk
+          path: chuxian.apk
           retention-days: 30
 
       - name: 发布到 GitHub Releases
@@ -105,7 +125,9 @@ jobs:
             - 运行号: #${{ github.run_number }}
             - 版本号: 1.0.${{ github.run_number }}
             - 提交: ${{ github.sha }}
+
+            一键下载：https://github.com/Ay1444/chuxian-app/releases/latest/download/chuxian.apk
           files: |
-            chuxian-v${{ github.run_number }}.apk
+            chuxian.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
