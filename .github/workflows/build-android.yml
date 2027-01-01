@@ -83,30 +83,40 @@ jobs:
           echo "=== 权限声明 ==="
           grep -E 'uses-permission' "$MANIFEST"
 
-          # 启动屏：设置 theme 背景为黑色（消除白屏闪烁）
-          if grep -q 'android:theme=' "$MANIFEST"; then
-            sed -i 's|android:theme="@style/AppTheme"|android:theme="@style/SplashTheme"|' "$MANIFEST"
-          fi
+          # 启动屏：替换 manifest 的 theme 为 SplashTheme（继承 AppTheme.NoActionBarLaunch，只改背景色）
+          sed -i 's|android:theme="@style/AppTheme.NoActionBarLaunch"|android:theme="@style/SplashTheme"|g' "$MANIFEST"
+          sed -i 's|android:theme="@style/AppTheme"|android:theme="@style/SplashTheme"|g' "$MANIFEST"
 
       - name: 注入启动屏主题
         run: |
           VALUES=android/app/src/main/res/values
           mkdir -p "$VALUES"
-          echo '<?xml version="1.0" encoding="utf-8"?>' > "$VALUES/styles.xml"
-          echo '<resources>' >> "$VALUES/styles.xml"
-          echo '  <style name="SplashTheme" parent="Theme.AppCompat.NoActionBar">' >> "$VALUES/styles.xml"
-          echo '    <item name="android:windowBackground">@color/splash_bg</item>' >> "$VALUES/styles.xml"
-          echo '    <item name="android:statusBarColor">@color/splash_bg</item>' >> "$VALUES/styles.xml"
-          echo '  </style>' >> "$VALUES/styles.xml"
-          echo '</resources>' >> "$VALUES/styles.xml"
-          echo '<?xml version="1.0" encoding="utf-8"?>' > "$VALUES/colors.xml"
-          echo '<resources>' >> "$VALUES/colors.xml"
-          echo '  <color name="splash_bg">#1a1408</color>' >> "$VALUES/colors.xml"
-          echo '</resources>' >> "$VALUES/colors.xml"
-          echo "=== styles.xml ==="
-          cat "$VALUES/styles.xml"
+          # 注意：不能覆盖 Capacitor 自带的 styles.xml，否则 AppTheme.NoActionBarLaunch 会丢失
+          # 用独立文件 splash_styles.xml 追加定义
+          echo '<?xml version="1.0" encoding="utf-8"?>' > "$VALUES/splash_styles.xml"
+          echo '<resources>' >> "$VALUES/splash_styles.xml"
+          echo '  <style name="SplashTheme" parent="AppTheme.NoActionBarLaunch">' >> "$VALUES/splash_styles.xml"
+          echo '    <item name="android:windowBackground">@color/splash_bg</item>' >> "$VALUES/splash_styles.xml"
+          echo '    <item name="android:statusBarColor">@color/splash_bg</item>' >> "$VALUES/splash_styles.xml"
+          echo '  </style>' >> "$VALUES/splash_styles.xml"
+          echo '</resources>' >> "$VALUES/splash_styles.xml"
+          # colors.xml 同样追加，避免覆盖原有颜色
+          if [ -f "$VALUES/colors.xml" ]; then
+            if ! grep -q 'splash_bg' "$VALUES/colors.xml"; then
+              sed -i 's|</resources>|  <color name="splash_bg">#1a1408</color>\n</resources>|' "$VALUES/colors.xml"
+            fi
+          else
+            echo '<?xml version="1.0" encoding="utf-8"?>' > "$VALUES/colors.xml"
+            echo '<resources>' >> "$VALUES/colors.xml"
+            echo '  <color name="splash_bg">#1a1408</color>' >> "$VALUES/colors.xml"
+            echo '</resources>' >> "$VALUES/colors.xml"
+          fi
+          echo "=== splash_styles.xml ==="
+          cat "$VALUES/splash_styles.xml"
           echo "=== colors.xml ==="
           cat "$VALUES/colors.xml"
+          echo "=== 原有 styles.xml 保留 ==="
+          ls -la "$VALUES/"
 
       - name: 解码签名 keystore
         run: |
