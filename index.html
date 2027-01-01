@@ -7100,6 +7100,12 @@ const STYLE_TEXT = `
 #mod-song .a2hs-card-text span{color:#85808d;font-size:11px;margin-top:2px}
 #mod-song .a2hs-card-btn{padding:6px 14px;border:none;border-radius:8px;background:#f4c66a;color:#1a1408;font-weight:600;font-size:12px;cursor:pointer}
 #mod-song .a2hs-card-close{padding:4px 8px;border:none;background:transparent;color:#85808d;font-size:18px;cursor:pointer}
+#mod-song .upd-card{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:14px;border-radius:12px;background:linear-gradient(135deg,rgba(74,144,217,.18),rgba(74,144,217,.05));border:1px solid rgba(74,144,217,.4)}
+#mod-song .upd-text{flex:1;display:flex;flex-direction:column}
+#mod-song .upd-text b{color:#7fb3e8;font-size:14px}
+#mod-song .upd-text span{color:#85808d;font-size:11px;margin-top:2px}
+#mod-song .upd-btn{padding:6px 14px;border:none;border-radius:8px;background:#4a90d9;color:#fff;font-weight:600;font-size:12px;cursor:pointer;text-decoration:none}
+#mod-song .upd-close{padding:4px 8px;border:none;background:transparent;color:#85808d;font-size:18px;cursor:pointer}
 #mod-song .sg-section-title{font-size:13px;color:#d8ba7f;margin:16px 0 8px}
 #mod-song .sg-song-edit{margin:14px 0 4px;padding:12px;border:1px solid rgba(244,198,106,.22);border-radius:12px;background:rgba(244,198,106,.05)}#mod-song .sg-song-edit[hidden]{display:none}#mod-song .sg-song-edit .sg-section-title{margin-top:0}#mod-song .sg-song-edit input[type=number]{width:110px;height:36px;padding:0 10px;border-radius:9px;border:1px solid rgba(255,255,255,.14);background:#14151b;color:#e6e0d6;font-family:inherit;font-size:13px}#mod-song .sg-edit-sections{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}#mod-song .sg-edit-sections button{flex:none;padding:6px 11px;border-radius:9px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:#b7b1bf;font-size:12px;font-family:inherit}#mod-song .sg-edit-sections button.on{border-color:rgba(244,198,106,.55);background:rgba(244,198,106,.16);color:#f5d79c}#mod-song .sg-edit-chords{display:flex;flex-wrap:wrap;gap:8px}#mod-song .sg-edit-chords .sg-chord-edit{display:flex;flex-direction:column;gap:4px;font-size:10px;color:#8b8798}#mod-song .sg-edit-chords select{height:34px;padding:0 8px;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:#14151b;color:#e6e0d6;font-family:inherit;font-size:12px}
 #mod-song .sg-history-row,#mod-song .sg-lyric-result{padding:11px 12px;border:1px solid rgba(255,255,255,.07);border-radius:11px;background:#15161c;margin-bottom:8px}
@@ -7517,7 +7523,7 @@ function buildModule() {
       </div>
     </div>
   </section>
-  <section class="sg-view" data-view="mine"><div class="sg-head"><h2>我的</h2></div><div class="sg-scroll"><div class="a2hs-card" data-role="a2hs-card" hidden><div class="a2hs-card-icon">📱</div><div class="a2hs-card-text"><b>安装到桌面</b><span>离线使用，全屏体验</span></div><button type="button" data-action="a2hs-install" class="a2hs-card-btn">安装</button><button type="button" data-action="a2hs-close" class="a2hs-card-close" aria-label="关闭">×</button></div><div class="sg-actions" style="margin:0 0 12px"><button data-nav="settings" style="flex:1">⚙ 跟弹设置</button><button data-nav="about" style="flex:1">ℹ 关于</button></div><a href="https://github.com/Ay1444/chuxian-app/releases/latest/download/chuxian.apk" target="_blank" rel="noopener" style="display:block;text-align:center;padding:12px;margin-bottom:12px;border-radius:10px;background:#f4c66a;color:#1a1408;font-weight:600;text-decoration:none;font-size:14px;">📥 下载最新版本</a><div class="sg-stat-grid"><div class="sg-stat"><b data-role="week-time">0 秒</b><span>本周总时长</span></div><div class="sg-stat"><b data-role="history-count">0</b><span>已保存练习记录</span></div></div><h3 class="sg-section-title">最常练 Top 5</h3><div data-role="top-songs"></div><h3 class="sg-section-title">最近 20 条</h3><div data-role="history-list"></div></div></section>
+  <section class="sg-view" data-view="mine"><div class="sg-head"><h2>我的</h2></div><div class="sg-scroll"><div class="upd-card" data-role="update-card" hidden><div class="upd-text"><b>发现新版本 <span data-role="update-ver"></span></b><span>点击下载安装，同签名可覆盖，数据不丢</span></div><a class="upd-btn" data-role="update-link" href="https://github.com/Ay1444/chuxian-app/releases/latest/download/chuxian.apk" target="_blank" rel="noopener">更新</a><button type="button" class="upd-close" data-role="update-dismiss" aria-label="关闭">×</button></div><div class="a2hs-card" data-role="a2hs-card" hidden><div class="a2hs-card-icon">📱</div><div class="a2hs-card-text"><b>安装到桌面</b><span>离线使用，全屏体验</span></div><button type="button" data-action="a2hs-install" class="a2hs-card-btn">安装</button><button type="button" data-action="a2hs-close" class="a2hs-card-close" aria-label="关闭">×</button></div><div class="sg-actions" style="margin:0 0 12px"><button data-nav="settings" style="flex:1">⚙ 跟弹设置</button><button data-nav="about" style="flex:1">ℹ 关于</button></div><a href="https://github.com/Ay1444/chuxian-app/releases/latest/download/chuxian.apk" target="_blank" rel="noopener" style="display:block;text-align:center;padding:12px;margin-bottom:12px;border-radius:10px;background:#f4c66a;color:#1a1408;font-weight:600;text-decoration:none;font-size:14px;">📥 下载最新版本</a><div class="sg-stat-grid"><div class="sg-stat"><b data-role="week-time">0 秒</b><span>本周总时长</span></div><div class="sg-stat"><b data-role="history-count">0</b><span>已保存练习记录</span></div></div><h3 class="sg-section-title">最常练 Top 5</h3><div data-role="top-songs"></div><h3 class="sg-section-title">最近 20 条</h3><div data-role="history-list"></div></div></section>
   <section class="sg-view" data-view="about"><div class="sg-head"><button class="sg-iconbtn" data-nav="mine" aria-label="返回我的">←</button><h2>关于歌曲跟弹</h2></div><div class="sg-scroll"><p class="sg-sub">曲谱负责和弦、段落和数字 MIDI 旋律。所有声音都在本地合成，练习记录也只放在本机。</p><h3 class="sg-section-title">下载最新版</h3><div class="sg-about"><a href="https://github.com/Ay1444/chuxian-app/releases/latest/download/chuxian.apk" target="_blank" rel="noopener" style="display:inline-block;padding:10px 18px;border-radius:10px;background:#f4c66a;color:#1a1408;font-weight:600;text-decoration:none;">📥 下载最新 APK</a><p style="font-size:12px;color:#85808d;margin-top:6px;">Signed Release 包，同签名可直接覆盖安装。</p></div><h3 class="sg-section-title">意见反馈</h3><div class="sg-about"><div class="sg-actions"><a href="mailto:3655944208@qq.com?subject=%E5%BC%B9%E5%A5%8F%E6%A8%A1%E6%8B%9F%E5%99%A8%E5%8F%8D%E9%A6%88" style="display:inline-block;padding:8px 14px;border-radius:8px;background:rgba(74,144,217,.15);color:#4a90d9;text-decoration:none;font-size:13px;">✉️ 邮件反馈</a><a href="sms:17809081452?body=%E5%BC%B9%E5%A5%8F%E6%A8%A1%E6%8B%9F%E5%99%A8%E5%8F%8D%E9%A6%88%EF%BC%9A" style="display:inline-block;padding:8px 14px;border-radius:8px;background:rgba(91,224,138,.15);color:#5be08a;text-decoration:none;font-size:13px;">💬 短信反馈</a></div><p style="font-size:12px;color:#85808d;margin-top:6px;">邮件：3655944208@qq.com　短信：17809081452</p></div><h3 class="sg-section-title">曲谱声明</h3><div class="sg-about">${CHART_NOTICE}</div><h3 class="sg-section-title">歌词声明</h3><div class="sg-about" data-role="lyric-notice-about"></div></div></section>
   <section class="sg-view" data-view="lyrics"><div class="sg-head"><button class="sg-iconbtn" data-action="lyrics-back">←</button><h2>导入或搜索歌词</h2><span class="help-icon sg-help" data-help="song_lyric">?</span></div><div class="sg-scroll"><p class="sg-sub" data-role="lyrics-song"></p><div class="sg-lyric-form"><input type="text" data-role="lyric-title" placeholder="歌名" aria-label="搜索歌名"><input type="text" data-role="lyric-artist" placeholder="歌手" aria-label="搜索歌手"><button type="button" class="sg-advanced-toggle" data-action="toggle-advanced" data-role="advanced-toggle">高级搜索 ▾</button><div class="sg-advanced" data-role="advanced-panel" hidden><input type="search" data-role="lyric-query" placeholder="歌词片段（搜不到歌名时用）" aria-label="歌词片段搜索"></div><button data-action="do-search-lyrics" data-role="search-button">开始搜索</button></div><div class="sg-sub" data-role="lyric-search-status">会先看本机有没有缓存。只有你点搜索，才会联网请求。</div><div data-role="lyric-results"></div><button data-action="fallback-lyrics" data-role="fallback-button" hidden>没找到同步歌词？试试静态歌词兜底</button></div></section>
   <footer class="sg-footer">本工具仅用于乐器练习与个人学习，不提供任何版权音频内容</footer>
@@ -7600,6 +7606,85 @@ function initHistoryNav() {
     else if (typeof setModule === 'function') setModule(prev.value);
   });
 }
+
+/* ===== 应用内更新检查：进入「我的」时对比 GitHub 最新 Release，有新版显示提示卡片 ===== */
+const UpdateCheck = {
+  KEY: 'chuxian_seen_release',
+  latest: '',
+  init() {
+    const self = this;
+    const card = document.querySelector('[data-role="update-card"]');
+    if (card) {
+      const dismiss = card.querySelector('[data-role="update-dismiss"]');
+      if (dismiss) dismiss.addEventListener('click', function () { self.markSeen(); });
+      const link = card.querySelector('[data-role="update-link"]');
+      if (link) link.addEventListener('click', function () { self.markSeen(); });
+    }
+    try {
+      fetch('https://api.github.com/repos/Ay1444/chuxian-app/releases/latest', { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          if (!d || !d.tag_name) return;
+          self.latest = String(d.tag_name);
+          let seen = null;
+          try { seen = localStorage.getItem(self.KEY); } catch (e) {}
+          if (!seen) {
+            try { localStorage.setItem(self.KEY, self.latest); } catch (e) {}
+          }
+          self.render();
+        })
+        .catch(function () {});
+    } catch (e) {}
+  },
+  hasNew() {
+    if (!this.latest) return false;
+    let seen = null;
+    try { seen = localStorage.getItem(this.KEY); } catch (e) {}
+    return !!seen && seen !== this.latest;
+  },
+  render() {
+    const card = document.querySelector('[data-role="update-card"]');
+    if (!card) return;
+    const show = this.hasNew();
+    card.hidden = !show;
+    if (show) {
+      const ver = card.querySelector('[data-role="update-ver"]');
+      if (ver) ver.textContent = this.latest;
+    }
+  },
+  markSeen() {
+    if (!this.latest) return;
+    try { localStorage.setItem(this.KEY, this.latest); } catch (e) {}
+    this.render();
+  }
+};
+
+/* ===== 屏幕常亮（Wake Lock）：使用 App 时保持屏幕不自动熄灭 ===== */
+const WakeLockMgr = {
+  sentinel: null,
+  want: false,
+  supported: typeof navigator !== 'undefined' && 'wakeLock' in navigator,
+  acquire() {
+    const self = this;
+    this.want = true;
+    if (!this.supported || this.sentinel) return;
+    try {
+      navigator.wakeLock.request('screen').then(function (s) {
+        if (!self.want) { try { s.release(); } catch (e) {} return; }
+        self.sentinel = s;
+        s.addEventListener('release', function () { if (self.sentinel === s) self.sentinel = null; });
+      }).catch(function () {});
+    } catch (e) {}
+  },
+  release() {
+    this.want = false;
+    try { if (this.sentinel) this.sentinel.release(); } catch (e) {}
+    this.sentinel = null;
+  }
+};
+document.addEventListener('visibilitychange', function () {
+  if (document.visibilityState === 'visible' && WakeLockMgr.want && !WakeLockMgr.sentinel) WakeLockMgr.acquire();
+});
 
 function showView(name) {
   /* v14：首次进入时建立栈；之后每次主动切视图入栈，popstate 触发时反向还原 */
@@ -11450,6 +11535,7 @@ function weekStart() {
 
 function renderMine() {
   loadHistory();
+  UpdateCheck.render();
   const start = weekStart();
   let weekSeconds = 0;
   const totals = new Map();
@@ -16112,6 +16198,16 @@ const Song = {
       });
     },
 
+    put(rec) {
+      return this.open().then(function (db) {
+        return new Promise(function (resolve, reject) {
+          const req = db.transaction('recordings', 'readwrite').objectStore('recordings').put(rec);
+          req.onsuccess = function () { resolve(req.result); };
+          req.onerror = function () { reject(req.error); };
+        });
+      });
+    },
+
     all() {
       return this.open().then(function (db) {
         return new Promise(function (resolve, reject) {
@@ -16388,6 +16484,24 @@ const Song = {
       g.shadowBlur = 0;
     },
 
+    rename(rec) {
+      const self = this;
+      let next = null;
+      try { next = window.prompt('重命名录音', rec.name); } catch (e) { return; }
+      if (next == null) return;
+      const name = String(next).trim().slice(0, 40);
+      if (!name || name === rec.name) return;
+      const old = rec.name;
+      rec.name = name;
+      REC_DB.put(rec).then(function () {
+        self.render();
+        toast('已重命名');
+      }).catch(function () {
+        rec.name = old;
+        toast('重命名失败');
+      });
+    },
+
     render() {
       const box = $('recList');
       box.innerHTML = '';
@@ -16413,6 +16527,9 @@ const Song = {
         const nm = document.createElement('div');
         nm.className = 'rname';
         nm.textContent = rec.name + '.wav';
+        nm.title = '点击重命名';
+        nm.style.cursor = 'pointer';
+        nm.addEventListener('click', function () { self.rename(rec); });
 
         const sub = document.createElement('div');
         sub.className = 'rsub';
@@ -16449,6 +16566,7 @@ const Song = {
         bDel.className = 'rbtn del';
         bDel.innerHTML = ICON_TRASH;
         bDel.addEventListener('click', function () {
+          if (!window.confirm('确定删除「' + rec.name + '」？删除后不可恢复')) return;
           if (self.playing && self.playing.rec === rec) self.stopPlayback();
           REC_DB.del(rec.id);
           const i = self.list.indexOf(rec);
@@ -24160,6 +24278,8 @@ const Song = {
     const bnMap = { play: 'play', rec: 'play', chord: 'play', multi: 'play', ai: 'play', piano: 'play', metro: 'play', tuner: 'play', ear: 'play', song: 'song', fusion: 'play' };
     const bnTab = document.querySelector('.bottom-nav .bn-btn[data-tab="' + (bnMap[m] || 'play') + '"]');
     document.querySelectorAll('.bottom-nav .bn-btn').forEach(function (b) { b.classList.toggle('active', b === bnTab); });
+    /* 练琴时保持屏幕常亮 */
+    WakeLockMgr.acquire();
   }
 
   $('modTabs').addEventListener('click', function (e) {
@@ -24267,6 +24387,7 @@ const Song = {
   buildTabMenu();
   syncTabMenu();
   setTimeout(syncTabMenu, 320);
+  UpdateCheck.init();
   window.addEventListener('resize', function () {
     Rec.draw();
     MT.drawRoll(MT.playing ? MT.position() : MT.pausedPos);
