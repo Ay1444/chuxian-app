@@ -1,0 +1,26 @@
+{
+  "name": "触弦 - 乐器练习与创作",
+  "short_name": "触弦",
+  "description": "手机上的乐器练习与创作工具：演奏、和弦、多轨、节拍器、调音器、听辨、跟弹练习。",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1a1408",
+  "theme_color": "#1a1408",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
