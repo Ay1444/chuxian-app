@@ -64,6 +64,8 @@ window.APP_CONFIG = APP_CONFIG;
     --text:#ece8e0;
     --muted:#7f7c8b;
     --line:rgba(255,255,255,.07);
+    /* 底部导航固定高度（不含安全区），页面主内容区据此留白 */
+    --nav-h:58px;
   }
   *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html,body{
@@ -84,7 +86,8 @@ window.APP_CONFIG = APP_CONFIG;
   #app{
     position:relative; z-index:1;
     display:flex; flex-direction:column;
-    height:100vh; height:100dvh;
+    /* 动态视口：dvh 优先；JS 依据 visualViewport 修正（地址栏收起/展开、键盘弹出） */
+    height:100vh; height:100dvh; height:var(--app-h, 100dvh);
     max-width:620px; margin:0 auto;
   }
 
@@ -211,7 +214,7 @@ window.APP_CONFIG = APP_CONFIG;
   }
 
   /* 吉他 */
-  #mod-play.guitar-mode{ touch-action:pan-x; }
+  #mod-play.guitar-mode{ touch-action:pan-x pan-y; }
   .guitar-shell{ flex:1; min-height:0; display:flex; flex-direction:column; gap:6px; }
   .guitar-tools{ flex:none; display:flex; flex-direction:column; gap:5px; }
   .gt-row{ display:flex; align-items:center; gap:6px; min-width:0; }
@@ -240,13 +243,28 @@ window.APP_CONFIG = APP_CONFIG;
     display:flex; align-items:center; justify-content:center; gap:3px;
     min-height:18px; font-size:8.5px; color:#7f7b89;
   }
+  /* 指板：窄屏 12 品放不下时横向滚动；高度不足时纵向也能滚动，保证最下面一根弦可完整露出 */
   .guitar-scroll{
-    flex:1; min-height:0; overflow-x:visible; overflow-y:hidden;
-    -webkit-overflow-scrolling:touch; touch-action:pan-x; scrollbar-width:thin;
+    flex:1; min-height:0;
+    overflow:auto;
+    -webkit-overflow-scrolling:touch;
+    touch-action:pan-x pan-y;
+    overscroll-behavior:contain;
+    scroll-padding-bottom:8px;
+    padding-bottom:6px;
+    scrollbar-width:thin;
   }
   .guitar{
-    width:100%; min-width:0; height:100%; min-height:230px;
+    width:100%; min-width:520px; height:100%; min-height:210px;
     display:flex; flex-direction:column; gap:2px;
+  }
+  /* 矮屏（小屏手机 / 横屏）压缩吉他工具栏，给指板腾出可点击高度 */
+  @media (max-height:700px){
+    .guitar-tools{ gap:3px; }
+    .gt-field select, .gt-group button{ height:32px; font-size:10px; }
+    .gt-tip{ display:none; }
+    .guitar{ min-height:180px; }
+    .stringrow{ min-height:26px; }
   }
   .fretnums{
     display:grid; grid-template-columns:32px repeat(12,1fr); gap:3px;
@@ -698,7 +716,9 @@ window.APP_CONFIG = APP_CONFIG;
   }
   .mt-actions button:active{ transform:scale(.96); }
   .popmenu{
-    position:fixed; left:50%; bottom:78px; transform:translate(-50%,10px);
+    position:fixed; left:50%;
+    bottom:calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 10px);
+    transform:translate(-50%,10px);
     display:flex; gap:8px; padding:8px; border-radius:15px;
     background:rgba(20,21,28,.98);
     box-shadow:0 0 0 1px rgba(244,198,106,.25), 0 16px 40px rgba(0,0,0,.65);
@@ -1805,7 +1825,9 @@ window.APP_CONFIG = APP_CONFIG;
 
   /* ---------------- 轻提示 ---------------- */
   #toast{
-    position:fixed; left:50%; bottom:88px; transform:translate(-50%,10px);
+    position:fixed; left:50%;
+    bottom:calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 16px);
+    transform:translate(-50%,10px);
     padding:10px 18px; border-radius:12px;
     background:rgba(24,25,32,.96); color:#f0dfb9; font-size:12px; letter-spacing:.08em;
     box-shadow:0 0 0 1px rgba(244,198,106,.24), 0 12px 30px rgba(0,0,0,.6);
@@ -1891,12 +1913,20 @@ window.APP_CONFIG = APP_CONFIG;
   #mod-fusion .fu-row .s.bad{ color:#ff6b6b; }
   #mod-fusion .fu-badge{ display:inline-block; min-width:38px; text-align:center; padding:1px 6px; border-radius:6px; font-size:11px; background:rgba(244,198,106,.13); border:1px solid rgba(244,198,106,.25); color:#f0d9a8; }
 
-  /* 全局底部 Tab 导航 */
-  .bottom-nav{ position:fixed; left:0; right:0; bottom:0; z-index:9999; display:flex; background:#1a1408; border-top:1px solid rgba(244,198,106,.25); padding:6px 0 calc(6px + env(safe-area-inset-bottom)); }
-  .bottom-nav .bn-btn{ flex:1; display:flex; flex-direction:column; align-items:center; gap:2px; padding:6px 0; background:transparent; border:none; color:#85808d; font-size:11px; cursor:pointer; }
+  /* 全局底部 Tab 导航：固定高度 + 安全区，内容区按其总高留白 */
+  .bottom-nav{
+    position:fixed; left:0; right:0; bottom:0; z-index:9999;
+    display:flex; background:#1a1408;
+    border-top:1px solid rgba(244,198,106,.25);
+    height:calc(var(--nav-h) + env(safe-area-inset-bottom, 0px));
+    padding:0 0 env(safe-area-inset-bottom, 0px);
+    transition:bottom .12s ease;
+  }
+  .bottom-nav .bn-btn{ flex:1; height:var(--nav-h); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:0; background:transparent; border:none; color:#85808d; font-size:11px; cursor:pointer; }
   .bottom-nav .bn-btn .bn-icon{ font-size:20px; line-height:1; }
   .bottom-nav .bn-btn.active{ color:#f4c66a; }
-  #app{ padding-bottom:64px; }
+  /* 主内容区底部留白 = 导航高度 + 安全区，保证指板/列表滚到底不被动遮挡 */
+  #app{ padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom, 0px)); }
 
 
   /* ==================== 浅色主题（金色 + 白）：设置里切换 ==================== */
@@ -7738,7 +7768,7 @@ body.theme-light #mod-song .sg-load-warn{background:rgba(201,144,44,.12);border-
 #mod-song .sg-rating-value{color:#c9b79a;font-size:12px}
 #mod-song .sg-offline{position:absolute;top:0;left:0;right:0;z-index:60;height:20px;display:flex;align-items:center;justify-content:center;background:rgba(168,108,52,.92);color:#fff3dc;font-size:11px;letter-spacing:.5px;pointer-events:none}
 #mod-song .sg-shell.sg-offline-on .sg-view{padding-top:20px}
-#mod-song .sg-a2hs{position:absolute;left:12px;right:12px;bottom:calc(58px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:11px;background:rgba(24,24,30,.97);border:1px solid rgba(244,198,106,.35);color:#e8dcc4;font-size:12px}
+#mod-song .sg-a2hs{position:absolute;left:12px;right:12px;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 8px);z-index:60;display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:11px;background:rgba(24,24,30,.97);border:1px solid rgba(244,198,106,.35);color:#e8dcc4;font-size:12px}
 #mod-song .sg-a2hs span{flex:1;min-width:0}
 #mod-song .sg-a2hs button{flex:none;min-height:30px;padding:4px 12px;font-size:12px}
 #mod-song .sg-offline[hidden],#mod-song .sg-a2hs[hidden]{display:none}
@@ -25812,6 +25842,8 @@ const Song = {
     if (m === 'piano') PR.layout();
     if (m === 'tuner') { Tuner.drawDial(Tuner.cents, Tuner.zone); Tuner.drawWave(); }
     if (m === 'song') Song.enter();
+    /* 切换模块后重新计算底部遮挡，避免悬浮按钮压在导航栏上 */
+    if (window.liftFloatingAboveNav) setTimeout(window.liftFloatingAboveNav, 60);
     /* 节拍器与演奏/跟弹页联动：切到练习页保持运行，录音/音准/听辨时暂停避免串音 */
     if (m === 'rec' || m === 'tuner' || m === 'ear') Metro.pause();
     const mmPlay = $('miniMetroPlay');
@@ -25904,33 +25936,7 @@ const Song = {
   Ear.init();
   IV.init();
   RT.init();
-  /* v13：浏览器标签页标题锁定为 App 名，防止弹窗/子页面文字泄漏为 title。
-     v14：放弃 setInterval 轮询，改用 MutationObserver 监听 <title> 变化，
-     只在变化发生时纠正一次，无后台常驻定时器。 */
-  const APP_TITLE = '触弦 - 乐器练习与创作';
-  document.title = APP_TITLE;
-  try {
-    Object.defineProperty(document, 'title', {
-      get() { return APP_TITLE; },
-      set(v) { /* 重定义属性后，document.title = xxx 调用被静默拦截 */
-        if (v !== APP_TITLE) {
-          const t = document.querySelector('title');
-          if (t) t.textContent = APP_TITLE;
-        }
-      },
-      configurable: true
-    });
-  } catch (e) { /* 无法重定义时用 MutationObserver 兜底 */
-    try {
-      const titleEl = document.querySelector('title');
-      if (titleEl) {
-        const titleObserver = new MutationObserver(() => {
-          if (document.title !== APP_TITLE) document.title = APP_TITLE;
-        });
-        titleObserver.observe(titleEl, { childList: true, characterData: true, subtree: true });
-      }
-    } catch (_) { /* 极端环境：放弃兜底 */ }
-  }
+  /* 标题固定为 App 名：不再做任何运行期改写（无 defineProperty / 无 MutationObserver） */
   Song.init({
     A, Sound, Guitar, Metro, voiceNote, CHORDS, ROOTS, NOTE_NAMES,
     GUITAR_TUNINGS, GUITAR_TIMBRES, HELP, HELP_TEXTS, toast,
@@ -25942,6 +25948,41 @@ const Song = {
   setTimeout(syncTabMenu, 320);
   UpdateCheck.init();
   AppVersion.load();
+
+  /* ===== 视口与底部遮挡适配 =====
+     1) 用 visualViewport 实际高度修正 #app 高度，避免地址栏收起/展开导致页面跳动
+     2) 键盘弹出或地址栏遮挡时，把底部导航贴到可视视口底部
+     3) 右侧悬浮 ? / 悬浮返回等按钮若落入导航区域，自动上移避开 */
+  const navEl = document.querySelector('.bottom-nav');
+  function liftFloatingAboveNav() {
+    if (!navEl) return;
+    const navTop = navEl.getBoundingClientRect().top;
+    document.querySelectorAll('.help-icon.float, .help-icon.abs, #mod-song .sg-floating-back').forEach(function (el) {
+      el.style.transform = '';
+      const r = el.getBoundingClientRect();
+      const overflow = r.bottom - (navTop - 8);
+      if (overflow > 0) el.style.transform = 'translateY(-' + Math.ceil(overflow) + 'px)';
+    });
+  }
+  function syncViewport() {
+    const vv = window.visualViewport;
+    const h = vv ? vv.height : window.innerHeight;
+    if (h) document.documentElement.style.setProperty('--app-h', Math.round(h) + 'px');
+    if (navEl) {
+      const gap = vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0;
+      navEl.style.bottom = gap > 1 ? Math.round(gap) + 'px' : '0px';
+    }
+    liftFloatingAboveNav();
+  }
+  syncViewport();
+  window.addEventListener('resize', syncViewport);
+  window.addEventListener('orientationchange', function () { setTimeout(syncViewport, 220); });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', syncViewport);
+    window.visualViewport.addEventListener('scroll', syncViewport);
+  }
+  window.liftFloatingAboveNav = liftFloatingAboveNav;
+
   window.addEventListener('resize', function () {
     Rec.draw();
     MT.drawRoll(MT.playing ? MT.position() : MT.pausedPos);
