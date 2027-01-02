@@ -12536,8 +12536,6 @@ async function exportBackup() {
   payload.practiceStats = buildPracticeStats();
   /* 5. 听辨成绩（和弦/音程/节奏 三类历史） */
   payload.earTraining = buildEarTrainingStats();
-  /* 6. 多 MIDI 融合历史（若有） */
-  payload.fusionHistory = buildFusionHistory();
   /* 用 JSON Blob 触发下载（手机端常见问题：a.click 后 window.open 兜底会把 blob URL 当页面打开，
      直接展示 JSON 文本。修复：只在 a.download 真正不被支持时才降级 window.open。） */
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -12548,6 +12546,46 @@ async function exportBackup() {
     String(now.getDate()).padStart(2, '0')
   ].join('');
   const filename = `chuxian-backup-${stamp}.json`;
+
+  /* ===== App 环境（Capacitor WebView）：原生文件保存 + 系统分享面板 =====
+     网页版 a[download] 在 WebView 里不会触发系统下载，必须走 Capacitor Filesystem。
+     写入 EXTERNAL 公共目录（文件管理器「下载」分类可见），再调 Share 弹系统面板。 */
+  const cap = window.Capacitor;
+  const fs = cap && cap.Plugins && cap.Plugins.Filesystem;
+  const isNative = cap && cap.isNativePlatform && cap.isNativePlatform();
+  if (isNative && fs) {
+    try {
+      const buf = await blob.arrayBuffer();
+      const bytes = new Uint8Array(buf);
+      let binary = '';
+      for (let i = 0; i < bytes.length; i += 0x8000) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+      }
+      const base64 = btoa(binary);
+      const result = await fs.writeFile({
+        path: 'chuxian/' + filename,
+        data: base64,
+        directory: 'EXTERNAL',
+        recursive: true
+      });
+      const uri = result && result.uri ? result.uri : '';
+      showToast('✅ 已保存到 Downloads/chuxian/，即将调起系统分享', 'success');
+      /* 调起系统 Share 面板：用户可选择「保存到文件」/微信/网盘，把文件落到自己选的位置 */
+      const share = cap.Plugins && cap.Plugins.Share;
+      if (share && uri) {
+        try {
+          await share.share({ title: filename, files: [uri] });
+        } catch (shareErr) { /* 用户取消分享，忽略 */ }
+      }
+      return; /* 不再走浏览器下载分支 */
+    } catch (err) {
+      console.error('Capacitor 导出失败', err);
+      showToast('❌ 原生保存失败，已降级为浏览器下载', 'error');
+      /* 失败则继续走下方浏览器下载分支 */
+    }
+  }
+
+  /* ===== 纯浏览器环境：Blob + a[download] 同步触发 ===== */
   const url = URL.createObjectURL(blob);
   /* 检测 a[download] 是否被支持（不依赖具体 a 元素实例） */
   let supportsDownload = false;
@@ -12568,9 +12606,7 @@ async function exportBackup() {
       a.click();
       document.body.removeChild(a);
       downloaded = true;
-    } catch (e) {
-      downloaded = false;
-    }
+    } catch (e) { downloaded = false; }
   }
   if (downloaded) {
     showToast('✅ 备份文件已生成，请在浏览器下载记录中查看', 'success');
