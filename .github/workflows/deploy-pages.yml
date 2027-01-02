@@ -28,6 +28,21 @@ jobs:
       - name: 配置 Pages
         uses: actions/configure-pages@v5
 
+      - name: 写入版本信息
+        run: |
+          SHORT=$(echo "${{ github.sha }}" | cut -c1-7)
+          DATE=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          cat > www/version.json <<EOF
+          {
+            "platform": "网页版",
+            "version": "$SHORT",
+            "build": ${{ github.run_number }},
+            "sha": "$SHORT",
+            "built": "$DATE"
+          }
+          EOF
+          cat www/version.json
+
       - name: 上传静态文件（www/）
         uses: actions/upload-pages-artifact@v3
         with:

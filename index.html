@@ -2659,11 +2659,13 @@ body.theme-light #mod-song .sg-floating-back{color:#946e38;background:rgba(255,2
 
         <div class="mt-actions">
           <button id="mtAdd">＋ 新建轨道</button>
+          <button id="mtUndo">撤销</button>
           <button id="mtQuant">量化</button>
           <button id="mtClear">清空当前轨</button>
           <button id="mtExport">导出 JSON</button>
           <button id="mtImport">导入</button>
           <button id="mtRender">导出 MP3</button>
+          <button id="mtStems">分轨导出</button>
           <input id="mtFile" type="file" accept=".json,application/json" hidden="">
         </div>
       </div>
@@ -7536,6 +7538,10 @@ const STYLE_TEXT = `
 #mod-song .sg-score-chart svg{display:block;width:100%;height:auto}
 #mod-song .sg-score-chart .sc-empty{font-size:12px;color:#8d8996;text-align:center;padding:14px 0}
 #mod-song .sg-score-chart .sc-meta{display:flex;justify-content:space-between;font-size:10px;color:#8d8996;margin-top:6px}
+#mod-song .app-ver{margin-top:18px;padding-top:12px;border-top:1px solid rgba(255,255,255,.07);text-align:center;font-size:11px;line-height:1.7;color:#7f7c8b}
+#mod-song .app-ver a{color:#c9a45f}
+body.theme-light #mod-song .app-ver{border-top-color:rgba(160,111,24,.2);color:#8a8172}
+body.theme-light #mod-song .app-ver a{color:#946e38}
 #mod-song .sg-load-warn{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;padding:8px 10px;border-radius:9px;background:rgba(244,198,106,.12);border:1px solid rgba(244,198,106,.3);color:#e8cf9f;font-size:12px;line-height:1.5}
 #mod-song .sg-load-warn span{flex:1;min-width:140px}
 #mod-song .sg-load-warn button{flex:none;min-height:32px;padding:4px 12px;border-radius:8px;background:#e8b04b;color:#2b1d08;border:none;font-size:12px}
@@ -8270,7 +8276,7 @@ function buildModule() {
       </div>
     </div>
   </section>
-  <section class="sg-view" data-view="mine"><div class="sg-head"><h2>我的</h2></div><div class="sg-scroll"><div class="upd-card" data-role="update-card" hidden><div class="upd-text"><b>发现新版本 <span data-role="update-ver"></span></b><span>点击下载安装，同签名可覆盖，数据不丢</span></div><a class="upd-btn" data-role="update-link" href="https://github.com/Ay1444/chuxian-app/releases/latest/download/chuxian.apk" target="_blank" rel="noopener">更新</a><button type="button" class="upd-close" data-role="update-dismiss" aria-label="关闭">×</button></div><div class="a2hs-card" data-role="a2hs-card" hidden><div class="a2hs-card-icon">📱</div><div class="a2hs-card-text"><b>安装到桌面</b><span>离线使用，全屏体验</span></div><button type="button" data-action="a2hs-install" class="a2hs-card-btn">安装</button><button type="button" data-action="a2hs-close" class="a2hs-card-close" aria-label="关闭">×</button></div><div class="sg-actions" style="margin:0 0 12px"><button data-nav="settings" style="flex:1">⚙ 跟弹设置</button><button data-nav="about" style="flex:1">ℹ 关于</button></div><a href="https://github.com/Ay1444/chuxian-app/releases/latest/download/chuxian.apk" target="_blank" rel="noopener" style="display:block;text-align:center;padding:12px;margin-bottom:12px;border-radius:10px;background:#f4c66a;color:#1a1408;font-weight:600;text-decoration:none;font-size:14px;">📥 下载最新版本</a><div class="sg-stat-grid"><div class="sg-stat"><b data-role="week-time">0 秒</b><span>本周总时长</span></div><div class="sg-stat"><b data-role="history-count">0</b><span>已保存练习记录</span></div></div><h3 class="sg-section-title">最常练 Top 5</h3><div data-role="top-songs"></div><h3 class="sg-section-title">最近 20 条</h3><div data-role="history-list"></div><h3 class="sg-section-title">跟弹准确率曲线</h3><div class="sg-score-chart" data-role="score-chart"></div></div></section>
+  <section class="sg-view" data-view="mine"><div class="sg-head"><h2>我的</h2></div><div class="sg-scroll"><div class="upd-card" data-role="update-card" hidden><div class="upd-text"><b>发现新版本 <span data-role="update-ver"></span></b><span>点击下载安装，同签名可覆盖，数据不丢</span></div><a class="upd-btn" data-role="update-link" href="https://github.com/Ay1444/chuxian-app/releases/latest/download/chuxian.apk" target="_blank" rel="noopener">更新</a><button type="button" class="upd-close" data-role="update-dismiss" aria-label="关闭">×</button></div><div class="a2hs-card" data-role="a2hs-card" hidden><div class="a2hs-card-icon">📱</div><div class="a2hs-card-text"><b>安装到桌面</b><span>离线使用，全屏体验</span></div><button type="button" data-action="a2hs-install" class="a2hs-card-btn">安装</button><button type="button" data-action="a2hs-close" class="a2hs-card-close" aria-label="关闭">×</button></div><div class="sg-actions" style="margin:0 0 12px"><button data-nav="settings" style="flex:1">⚙ 跟弹设置</button><button data-nav="about" style="flex:1">ℹ 关于</button></div><a href="https://github.com/Ay1444/chuxian-app/releases/latest/download/chuxian.apk" target="_blank" rel="noopener" style="display:block;text-align:center;padding:12px;margin-bottom:12px;border-radius:10px;background:#f4c66a;color:#1a1408;font-weight:600;text-decoration:none;font-size:14px;">📥 下载最新版本</a><div class="sg-stat-grid"><div class="sg-stat"><b data-role="week-time">0 秒</b><span>本周总时长</span></div><div class="sg-stat"><b data-role="history-count">0</b><span>已保存练习记录</span></div></div><h3 class="sg-section-title">最常练 Top 5</h3><div data-role="top-songs"></div><h3 class="sg-section-title">最近 20 条</h3><div data-role="history-list"></div><h3 class="sg-section-title">跟弹准确率曲线</h3><div class="sg-score-chart" data-role="score-chart"></div><div class="app-ver" data-role="app-ver">版本信息加载中…</div></div></section>
   <section class="sg-view" data-view="about"><div class="sg-head"><button class="sg-iconbtn" data-nav="mine" aria-label="返回我的">←</button><h2>关于歌曲跟弹</h2></div><div class="sg-scroll"><p class="sg-sub">曲谱负责和弦、段落和数字 MIDI 旋律。所有声音都在本地合成，练习记录也只放在本机。</p><h3 class="sg-section-title">下载最新版</h3><div class="sg-about"><a href="https://github.com/Ay1444/chuxian-app/releases/latest/download/chuxian.apk" target="_blank" rel="noopener" style="display:inline-block;padding:10px 18px;border-radius:10px;background:#f4c66a;color:#1a1408;font-weight:600;text-decoration:none;">📥 下载最新 APK</a><p style="font-size:12px;color:#85808d;margin-top:6px;">Signed Release 包，同签名可直接覆盖安装。</p></div><h3 class="sg-section-title">意见反馈</h3><div class="sg-about"><div class="sg-actions"><a href="mailto:3655944208@qq.com?subject=%E5%BC%B9%E5%A5%8F%E6%A8%A1%E6%8B%9F%E5%99%A8%E5%8F%8D%E9%A6%88" style="display:inline-block;padding:8px 14px;border-radius:8px;background:rgba(74,144,217,.15);color:#4a90d9;text-decoration:none;font-size:13px;">✉️ 邮件反馈</a><a href="sms:17809081452?body=%E5%BC%B9%E5%A5%8F%E6%A8%A1%E6%8B%9F%E5%99%A8%E5%8F%8D%E9%A6%88%EF%BC%9A" style="display:inline-block;padding:8px 14px;border-radius:8px;background:rgba(91,224,138,.15);color:#5be08a;text-decoration:none;font-size:13px;">💬 短信反馈</a></div><p style="font-size:12px;color:#85808d;margin-top:6px;">邮件：3655944208@qq.com　短信：17809081452</p></div><h3 class="sg-section-title">曲谱声明</h3><div class="sg-about">${CHART_NOTICE}</div><h3 class="sg-section-title">歌词声明</h3><div class="sg-about" data-role="lyric-notice-about"></div></div></section>
   <section class="sg-view" data-view="lyrics"><div class="sg-head"><button class="sg-iconbtn" data-action="lyrics-back">←</button><h2>导入或搜索歌词</h2><span class="help-icon sg-help" data-help="song_lyric">?</span></div><div class="sg-scroll"><p class="sg-sub" data-role="lyrics-song"></p><div class="sg-lyric-form"><input type="text" data-role="lyric-title" placeholder="歌名" aria-label="搜索歌名"><input type="text" data-role="lyric-artist" placeholder="歌手" aria-label="搜索歌手"><button type="button" class="sg-advanced-toggle" data-action="toggle-advanced" data-role="advanced-toggle">高级搜索 ▾</button><div class="sg-advanced" data-role="advanced-panel" hidden><input type="search" data-role="lyric-query" placeholder="歌词片段（搜不到歌名时用）" aria-label="歌词片段搜索"></div><button data-action="do-search-lyrics" data-role="search-button">开始搜索</button></div><div class="sg-sub" data-role="lyric-search-status">会先看本机有没有缓存。只有你点搜索，才会联网请求。</div><div data-role="lyric-results"></div><button data-action="fallback-lyrics" data-role="fallback-button" hidden>没找到同步歌词？试试静态歌词兜底</button></div></section>
   <footer class="sg-footer">本工具仅用于乐器练习与个人学习，不提供任何版权音频内容</footer>
@@ -8403,6 +8409,38 @@ const UpdateCheck = {
     if (!this.latest) return;
     try { localStorage.setItem(this.KEY, this.latest); } catch (e) {}
     this.render();
+  }
+};
+
+/* ===== 当前版本展示：构建时由 CI 写入 version.json（平台 / 版本号 / 构建号 / 提交） ===== */
+const AppVersion = {
+  info: null,
+  load() {
+    const self = this;
+    fetch('./version.json', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d || !d.version) return;
+        self.info = d;
+        self.render();
+      })
+      .catch(function () { /* 本地开发或离线：保留静态文案 */ });
+  },
+  label() {
+    const d = this.info;
+    if (!d) return '版本信息不可用（离线或本地开发）';
+    const parts = [];
+    const isApk = /android|apk/i.test(d.platform || '');
+    parts.push(isApk ? '触弦 Android v' + d.version : '触弦' + (d.platform || '网页版') + ' v' + d.version);
+    if (d.build) parts.push('Build #' + d.build);
+    if (d.sha) parts.push('提交 ' + String(d.sha).slice(0, 7));
+    if (d.built) parts.push(String(d.built).slice(0, 10));
+    return parts.join(' · ');
+  },
+  render() {
+    const box = document.querySelector('[data-role="app-ver"]');
+    if (!box) return;
+    box.textContent = this.label();
   }
 };
 
@@ -12329,6 +12367,7 @@ function weekStart() {
 function renderMine() {
   loadHistory();
   UpdateCheck.render();
+  AppVersion.render();
   const start = weekStart();
   let weekSeconds = 0;
   const totals = new Map();
@@ -17454,6 +17493,14 @@ const Song = {
       this.L = [];
       this.R = [];
 
+      /* 首尾各加 15ms 淡入淡出，消除开始录音与停止时的爆音 */
+      const fadeN = Math.min(Math.floor(this.sampleRate * 0.015), Math.floor(total / 2));
+      for (let i = 0; i < fadeN; i++) {
+        const k = i / fadeN;
+        L[i] *= k; R[i] *= k;
+        L[total - 1 - i] *= k; R[total - 1 - i] *= k;
+      }
+
       this.pending = {
         name: this.autoName(new Date()),
         blob: encodeWAVStereo(L, R, this.sampleRate),
@@ -18210,6 +18257,43 @@ const Song = {
     comp: null,
     wet: null,
     audioSrcs: [],
+    history: [],        /* 撤销快照栈（不含 AudioBuffer 的深拷贝） */
+
+    /* ---------- 撤销：结构或参数变更前留快照，最多 20 步 ---------- */
+    snapshot() {
+      const stack = this.history;
+      stack.push(this.tracks.map(function (t) {
+        return {
+          id: t.id, name: t.name, type: t.type, timbre: t.timbre,
+          vol: t.vol, muted: t.muted, solo: t.solo, ai: t.ai,
+          fade: t.fade || 0, buffer: t.buffer || null,
+          notes: (t.notes || []).map(function (n) { return Object.assign({}, n); })
+        };
+      }));
+      if (stack.length > 20) stack.shift();
+    },
+
+    undo() {
+      if (!this.history.length) { toast('没有可撤销的操作'); return; }
+      const list = this.history.pop();
+      this.stop();
+      this.stopAudio();
+      this.tracks = list.map(function (s) {
+        return Object.assign({}, s, {
+          gain: null,
+          notes: (s.notes || []).map(function (n) { return Object.assign({}, n); })
+        });
+      });
+      this.current = Math.min(this.current, Math.max(0, this.tracks.length - 1));
+      this.dirty = true;
+      this.events = this.buildEvents();
+      this.ensureGains();
+      this.renderTracks();
+      this.updateNotesLabel();
+      this.drawRoll(this.pausedPos);
+      this.save();
+      toast('已撤销（还可撤销 ' + this.history.length + ' 步）');
+    },
 
     get loopDur() {
       return (60 / this.bpm) * this.beatsPerBar * this.bars;
@@ -18264,6 +18348,7 @@ const Song = {
       const ac = A.ensure();
       if (!ac || !buffer) return null;
       this.buildMix();
+      this.snapshot();
 
       const g = ac.createGain();
       g.connect(this.mix);
@@ -18310,7 +18395,20 @@ const Song = {
         const src = ac.createBufferSource();
         src.buffer = t.buffer;
         src._track = t;
-        src.connect(t.gain);
+        const fade = Math.min(Number(t.fade) || 0, Math.max(0.05, t.buffer.duration / 2));
+        if (fade > 0) {
+          const fg = ac.createGain();
+          const end = at + Math.max(0.05, t.buffer.duration - (offset || 0));
+          fg.gain.setValueAtTime(0.0001, at);
+          fg.gain.linearRampToValueAtTime(1, at + fade);
+          fg.gain.setValueAtTime(1, Math.max(at + fade, end - fade));
+          fg.gain.linearRampToValueAtTime(0.0001, end);
+          src.connect(fg);
+          fg.connect(t.gain);
+          src._fade = fg;
+        } else {
+          src.connect(t.gain);
+        }
         const off = Math.min(offset || 0, Math.max(0, t.buffer.duration - 0.01));
         try {
           src.start(at, off);
@@ -18322,6 +18420,7 @@ const Song = {
           const i = self.audioSrcs.indexOf(src);
           if (i > -1) self.audioSrcs.splice(i, 1);
           try { src.disconnect(); } catch (e) { /* 已断开 */ }
+          if (src._fade) { try { src._fade.disconnect(); } catch (e) { /* 已断开 */ } }
         };
       });
     },
@@ -18342,6 +18441,7 @@ const Song = {
       const ac = A.ensure();
       if (!ac) return null;
       this.buildMix();
+      this.snapshot();
 
       const g = ac.createGain();
       g.connect(this.mix);
@@ -18375,6 +18475,7 @@ const Song = {
     deleteTrack(i) {
       const t = this.tracks[i];
       if (!t) return;
+      this.snapshot();
       if (t.type === 'audio') {
         this.audioSrcs = this.audioSrcs.filter(function (s) {
           if (s._track !== t) return true;
@@ -18451,10 +18552,34 @@ const Song = {
             sel.appendChild(o);
           });
           sel.addEventListener('change', function () {
+            self.snapshot();
             t.timbre = sel.value;
             self.dirty = true;
             if (!self.playing) self.events = self.buildEvents();
             self.save();
+          });
+        }
+
+        /* 音频轨淡入淡出时长（秒）；实时回放与离线导出都生效 */
+        let fadeSel = null;
+        if (t.type === 'audio') {
+          fadeSel = document.createElement('select');
+          fadeSel.title = '淡入 / 淡出时长';
+          fadeSel.style.maxWidth = '54px';
+          fadeSel.style.flex = '0 0 54px';
+          [[0, '不淡'], [0.3, '0.3s'], [1, '1s'], [2, '2s']].forEach(function (pair) {
+            const o = document.createElement('option');
+            o.value = String(pair[0]);
+            o.textContent = pair[1];
+            if ((t.fade || 0) === pair[0]) o.selected = true;
+            fadeSel.appendChild(o);
+          });
+          fadeSel.addEventListener('change', function () {
+            self.snapshot();
+            t.fade = Number(fadeSel.value) || 0;
+            self.dirty = true;
+            self.save();
+            if (self.playing) { self.stop(); self.play(); }
           });
         }
 
@@ -18467,12 +18592,15 @@ const Song = {
           self.applyGains();
           self.saveSoon();
         });
+        /* 拖动结束时留一次快照，撤销可回到调整前 */
+        vol.addEventListener('change', function () { self.snapshot(); });
         paintTrack(vol);
 
         const bm = document.createElement('button');
         bm.className = 'mbtn m' + (t.muted ? ' on' : '');
         bm.textContent = 'M';
         bm.addEventListener('click', function () {
+          self.snapshot();
           t.muted = !t.muted;
           bm.classList.toggle('on', t.muted);
           self.applyGains();
@@ -18483,6 +18611,7 @@ const Song = {
         bs.className = 'mbtn s' + (t.solo ? ' on' : '');
         bs.textContent = 'S';
         bs.addEventListener('click', function () {
+          self.snapshot();
           t.solo = !t.solo;
           bs.classList.toggle('on', t.solo);
           self.applyGains();
@@ -18500,6 +18629,7 @@ const Song = {
         row.appendChild(dot);
         row.appendChild(nm);
         row.appendChild(sel);
+        if (fadeSel) row.appendChild(fadeSel);
         row.appendChild(vol);
         row.appendChild(bm);
         row.appendChild(bs);
@@ -18709,6 +18839,7 @@ const Song = {
 
     stopRecord(silent) {
       const had = this.recording;
+      if (had && this.sessionNotes > 0) this.snapshot();
       this.recording = false;
       this.counting = false;
       clearTimeout(this.countTimer);
@@ -18773,6 +18904,7 @@ const Song = {
       const t = this.tracks[this.current];
       if (!t) return;
       if (t.type === 'audio') { toast('音频轨没有音符可清空'); return; }
+      this.snapshot();
       t.notes = [];
       this.dirty = true;
       if (!this.playing) this.events = this.buildEvents();
@@ -18985,18 +19117,15 @@ const Song = {
     },
 
     /* ---------- 离线渲染导出 WAV ---------- */
-    renderAudio() {
+    /* ---------- 离线渲染（可指定轨道子集，供整轨导出 / 分轨导出复用） ---------- */
+    renderOffline(trackList) {
       const ac = A.ensure();
-      if (!ac) return;
-      if (!this.tracks.length) { toast('没有可导出的轨道'); return; }
-      this.stop();
+      if (!ac) return Promise.reject(new Error('无法初始化音频'));
+      const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+      if (!OAC) return Promise.reject(new Error('浏览器不支持离线渲染'));
 
       const sr = ac.sampleRate;
       const dur = this.loopDur * 2;
-      const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-      if (!OAC) { toast('浏览器不支持离线渲染'); return; }
-
-      toast('正在离线渲染…');
       const off = new OAC(1, Math.ceil(sr * dur), sr);
 
       // 临时切换合成上下文，复用实时音色
@@ -19016,22 +19145,34 @@ const Song = {
       comp.release.value = 0.25;
       master.connect(comp).connect(off.destination);
 
-      const soloAny = this.tracks.some(function (t) { return t.solo; });
-      const gains = this.tracks.map(function (t) {
+      const gains = trackList.map(function (t) {
         const g = off.createGain();
-        g.gain.value = (t.muted || (soloAny && !t.solo)) ? 0 : t.vol / 100;
+        g.gain.value = Math.max(0, Math.min(1, (t.vol === undefined ? 80 : t.vol) / 100));
         g.connect(master);
         return g;
       });
 
       for (let loop = 0; loop < 2; loop++) {
-        this.tracks.forEach(function (t, ti) {
+        trackList.forEach(function (t, ti) {
           if (t.type === 'audio') {
             if (!t.buffer) return;
+            const start = loop * MT.loopDur;
             const src = off.createBufferSource();
             src.buffer = t.buffer;
-            src.connect(gains[ti]);
-            src.start(loop * MT.loopDur);
+            const fade = Math.min(Number(t.fade) || 0, Math.max(0.05, t.buffer.duration / 2));
+            if (fade > 0) {
+              const end = Math.min(dur, start + t.buffer.duration);
+              const fg = off.createGain();
+              fg.gain.setValueAtTime(0.0001, start);
+              fg.gain.linearRampToValueAtTime(1, start + fade);
+              fg.gain.setValueAtTime(1, Math.max(start + fade, end - fade));
+              fg.gain.linearRampToValueAtTime(0.0001, end);
+              src.connect(fg);
+              fg.connect(gains[ti]);
+            } else {
+              src.connect(gains[ti]);
+            }
+            src.start(start);
             return;
           }
           t.notes.forEach(function (n) {
@@ -19048,11 +19189,53 @@ const Song = {
       A.voices = saved.voices;
       A.MAX_VOICES = saved.max;
 
-      off.startRendering().then(function (buf) {
+      return off.startRendering();
+    },
+
+    /* 可参与导出的轨道：整体 solo 优先，静音轨跳过 */
+    exportableTracks() {
+      const soloAny = this.tracks.some(function (t) { return t.solo; });
+      return this.tracks.filter(function (t) { return !(t.muted || (soloAny && !t.solo)); });
+    },
+
+    renderAudio() {
+      if (!this.tracks.length) { toast('没有可导出的轨道'); return; }
+      const list = this.exportableTracks();
+      if (!list.length) { toast('所有轨道都是静音状态'); return; }
+      this.stop();
+      toast('正在离线渲染…');
+      this.renderOffline(list).then(function (buf) {
         exportAudioBufferMP3(buf, 'multitrack', '多轨已导出');
       }).catch(function () {
         toast('渲染失败');
       });
+    },
+
+    /* 分轨导出：每轨单独离线渲染并导出 MP3，文件名带轨道名 */
+    exportStems() {
+      if (!this.tracks.length) { toast('没有可导出的轨道'); return; }
+      const list = this.exportableTracks().filter(function (t) {
+        return t.type === 'audio' ? !!t.buffer : (t.notes && t.notes.length > 0);
+      });
+      if (!list.length) { toast('轨道里还没有内容，先录点音符吧'); return; }
+      this.stop();
+      const self = this;
+      let i = 0;
+      const step = function () {
+        if (i >= list.length) { toast('分轨导出完成，共 ' + list.length + ' 个文件'); return; }
+        const t = list[i];
+        i += 1;
+        toast('正在导出分轨 ' + i + '/' + list.length + '：' + t.name);
+        self.renderOffline([t]).then(function (buf) {
+          const safe = String(t.name || 'track').replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 40);
+          exportAudioBufferMP3(buf, 'stem-' + i + '-' + safe, '分轨「' + t.name + '」已导出');
+          setTimeout(step, 800);
+        }).catch(function () {
+          toast('分轨渲染失败：' + t.name);
+          setTimeout(step, 400);
+        });
+      };
+      step();
     },
 
     /* ---------- 初始化 ---------- */
@@ -19090,6 +19273,8 @@ const Song = {
       $('mtClear').addEventListener('click', function () { self.clearTrack(); });
       $('mtExport').addEventListener('click', function () { self.exportJSON(); });
       $('mtRender').addEventListener('click', function () { self.renderAudio(); });
+      $('mtUndo').addEventListener('click', function () { self.undo(); });
+      $('mtStems').addEventListener('click', function () { self.exportStems(); });
       $('mtImport').addEventListener('click', function () { $('mtFile').click(); });
       $('mtFile').addEventListener('change', function () {
         if (this.files && this.files[0]) self.importJSON(this.files[0]);
@@ -25756,6 +25941,7 @@ const Song = {
   syncTabMenu();
   setTimeout(syncTabMenu, 320);
   UpdateCheck.init();
+  AppVersion.load();
   window.addEventListener('resize', function () {
     Rec.draw();
     MT.drawRoll(MT.playing ? MT.position() : MT.pausedPos);

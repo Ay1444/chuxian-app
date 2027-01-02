@@ -21,7 +21,22 @@ jobs:
       - name: 检出代码
         uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 0
+
+      - name: 写入版本信息
+        run: |
+          SHORT=$(echo "${{ github.sha }}" | cut -c1-7)
+          DATE=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          cat > www/version.json <<EOF
+          {
+            "platform": "Android APK",
+            "version": "1.0.${{ github.run_number }}",
+            "build": ${{ github.run_number }},
+            "sha": "$SHORT",
+            "built": "$DATE"
+          }
+          EOF
+          cat www/version.json
 
       - name: 安装 Node.js 20
         uses: actions/setup-node@v4
@@ -189,41 +204,44 @@ jobs:
           path: chuxian.apk
           retention-days: 30
 
-      - name: 提取本次提交说明
-        id: changelog
+      - name: 生成 Release 更新日志
         run: |
-          CHANGELOG=""
-          if [ "${{ github.event_name }}" = "push" ] && [ -n "${{ github.event.before }}" ]; then
-            # 用 git log 对比 before..sha，如果失败（如 before 是无效的）就用当前 commit
-            CHANGELOG=$(git log --pretty=format:"- %s" "${{ github.event.before }}..${{ github.sha }}" 2>/dev/null || true)
-          fi
-          # Fallback：如果还是空，至少显示当前 commit
-          if [ -z "$CHANGELOG" ]; then
-            CHANGELOG="- $(git log -1 --pretty=format:"%s" ${{ github.sha }})"
-          fi
-          echo "changelog<<EOF" >> $GITHUB_OUTPUT
-          echo "$CHANGELOG" >> $GITHUB_OUTPUT
-          echo "EOF" >> $GITHUB_OUTPUT
+          RANGE="${{ github.event.before }}..${{ github.sha }}"
+          LOG=$(git log --pretty=format:"%s" "$RANGE" 2>/dev/null || true)
+          if [ -z "$LOG" ]; then LOG=$(git log -1 --pretty=format:"%s" "${{ github.sha }}"); fi
+          FEAT=""; FIX=""; OTHER=""
+          while IFS= read -r line; do
+            [ -z "$line" ] && continue
+            case "$line" in
+              feat*|add*|新增*) FEAT="$FEAT\n- ${line#*: }" ;;
+              fix*|修复*)       FIX="$FIX\n- ${line#*: }" ;;
+              *)                OTHER="$OTHER\n- ${line#*: }" ;;
+            esac
+          done <<< "$LOG"
+          {
+            echo "## 触弦 v${{ github.run_number }}"
+            echo ""
+            echo "签名 Release 包，同签名可直接覆盖安装，本地数据不丢。"
+            echo ""
+            if [ -n "$FEAT" ]; then echo "### 新功能"; printf "%b\n" "$FEAT"; echo ""; fi
+            if [ -n "$FIX" ]; then echo "### 问题修复"; printf "%b\n" "$FIX"; echo ""; fi
+            if [ -n "$OTHER" ]; then echo "### 其他改动"; printf "%b\n" "$OTHER"; echo ""; fi
+            echo "### 下载与体验"
+            echo ""
+            echo "- **Android**：点下方 \`chuxian.apk\` 下载，或访问 <https://github.com/Ay1444/chuxian-app/releases/latest/download/chuxian.apk>"
+            echo "- **网页版**：<https://ay1444.github.io/chuxian-app/>（可添加到主屏幕，离线可用）"
+            echo ""
+            echo "---"
+            echo "版本 1.0.${{ github.run_number }} · Build #${{ github.run_number }} · 提交 $(echo "${{ github.sha }}" | cut -c1-7) · 分支 ${{ github.ref_name }}"
+          } > release-notes.md
+          cat release-notes.md
 
       - name: 发布到 GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ github.run_number }}
           name: v${{ github.run_number }} (Build #${{ github.run_number }})
-          body: |
-            自动构建 Signed Release APK（同签名，可覆盖安装）。
-
-            **本次变更：**
-            ${{ steps.changelog.outputs.changelog }}
-
-            ---
-            - 触发分支: ${{ github.ref_name }}
-            - 触发用户: ${{ github.actor }}
-            - 运行号: #${{ github.run_number }}
-            - 版本号: 1.0.${{ github.run_number }}
-            - 提交: ${{ github.sha }}
-
-            一键下载：https://github.com/Ay1444/chuxian-app/releases/latest/download/chuxian.apk
+          body_path: release-notes.md
           files: |
             chuxian.apk
         env:
