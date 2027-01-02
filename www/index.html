@@ -12538,6 +12538,8 @@ async function exportBackup() {
   payload.earTraining = buildEarTrainingStats();
   /* 6. 多 MIDI 融合历史（若有） */
   payload.fusionHistory = buildFusionHistory();
+  /* 用 JSON Blob 触发下载（手机端常见问题：a.click 后 window.open 兜底会把 blob URL 当页面打开，
+     直接展示 JSON 文本。修复：只在 a.download 真正不被支持时才降级 window.open。） */
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   const now = new Date();
   const stamp = [
@@ -12547,19 +12549,39 @@ async function exportBackup() {
   ].join('');
   const filename = `chuxian-backup-${stamp}.json`;
   const url = URL.createObjectURL(blob);
+  /* 检测 a[download] 是否被支持（不依赖具体 a 元素实例） */
+  let supportsDownload = false;
   try {
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    a.style.display = 'none';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-  } catch { /* 拦截时走下方兜底 */ }
-  /* 浏览器拦截 download 时兜底：新窗口打开（Blob URL 可直接查看/另存） */
-  try { window.open(url, '_blank'); } catch { /* 忽略 */ }
+    supportsDownload = typeof HTMLAnchorElement !== 'undefined'
+      && 'download' in HTMLAnchorElement.prototype;
+  } catch (e) { supportsDownload = false; }
+  let downloaded = false;
+  if (supportsDownload) {
+    try {
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.rel = 'noopener';
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      /* 同步触发：必须在 user-gesture 调用栈内立即 click，不能 await 后再触发 */
+      a.click();
+      document.body.removeChild(a);
+      downloaded = true;
+    } catch (e) {
+      downloaded = false;
+    }
+  }
+  if (downloaded) {
+    showToast('✅ 备份文件已生成，请在浏览器下载记录中查看', 'success');
+  } else {
+    /* 降级：浏览器拦截 a[download]（部分国产内核 WebView / iOS Safari），
+       新窗口打开 blob URL，并提示长按复制链接保存 */
+    try { window.open(url, '_blank', 'noopener'); } catch (e) { /* 忽略 */ }
+    showToast('当前浏览器不支持直接下载，已在新标签页打开，请长按复制链接保存', 'error');
+  }
+  /* 30 秒后释放 object URL（下载与新窗口打开都已完成） */
   setTimeout(() => URL.revokeObjectURL(url), 30000);
-  showToast('已导出全部配置', 'success');
 }
 
 /* 导入：校验格式 → 确认覆盖 → 写回 localStorage 与自定义歌曲，IndexedDB 数据由 reload 后回灌 */
