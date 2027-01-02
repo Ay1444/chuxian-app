@@ -128,6 +128,22 @@ window.APP_CONFIG = APP_CONFIG;
   .ctl{ display:flex; align-items:center; gap:10px; font-size:11px; color:var(--muted); letter-spacing:.1em; }
   .sustain-btn{ padding:4px 12px; border:1px solid rgba(255,255,255,.18); border-radius:6px; background:rgba(255,255,255,.06); color:var(--muted); font-size:11px; cursor:pointer; }
   .sustain-btn.on{ background:#d99f3c; color:#1a1408; border-color:#d99f3c; font-weight:600; }
+  /* 迷你节拍器（演奏页 / 跟弹页内嵌，复用 Metro 引擎与设置） */
+  .mini-metro{ display:flex; align-items:center; gap:6px; padding:4px 8px; border-radius:10px; background:rgba(255,255,255,.04); box-shadow:inset 0 0 0 1px rgba(255,255,255,.06); flex:none; }
+  .mini-metro[hidden]{ display:none !important; }
+  .mini-metro .mm-label{ font-size:10px; letter-spacing:.12em; color:#8b879a; flex:none; margin-right:2px; }
+  .mini-metro button{ height:30px; min-width:30px; padding:0 8px; border-radius:8px; border:1px solid rgba(244,198,106,.22); background:rgba(255,255,255,.05); color:#e8cf9f; font-family:inherit; font-size:12px; line-height:1; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; }
+  .mini-metro button.on{ background:rgba(244,198,106,.24); border-color:rgba(244,198,106,.65); color:#f9dc9f; }
+  .mini-metro button:active{ background:rgba(244,198,106,.3); }
+  .mini-metro .mm-bpm{ min-width:32px; text-align:center; font-size:13px; font-weight:600; color:#f4d89e; font-variant-numeric:tabular-nums; }
+  .mini-metro .mm-unit{ font-size:9px; color:#7f7c8b; margin-left:-2px; }
+  .mini-metro .mm-dots{ display:flex; align-items:center; gap:5px; margin-left:auto; padding:0 4px; min-width:24px; }
+  .mini-metro .mm-dot{ width:7px; height:7px; border-radius:50%; background:rgba(255,255,255,.16); transition:background .08s ease, box-shadow .08s ease, transform .08s ease; }
+  .mini-metro .mm-dot.first{ background:rgba(244,198,106,.4); }
+  .mini-metro .mm-dot.on{ background:#f4c66a; box-shadow:0 0 8px rgba(244,198,106,.85); transform:scale(1.15); }
+  #mod-song .mini-metro{ margin:0 14px 6px; }
+  #mod-song .mini-metro button{ min-height:30px; height:30px; padding:0 8px; background:rgba(255,255,255,.05); border-radius:8px; font-size:12px; }
+  #mod-song .mini-metro button.on{ background:rgba(244,198,106,.24); }
   .ctl > span{ width:30px; flex:none; }
   .ctl > b{ width:28px; flex:none; text-align:right; font-size:11px; font-weight:500; color:#e6cfa0; font-variant-numeric:tabular-nums; }
   input[type=range]{
@@ -533,6 +549,16 @@ window.APP_CONFIG = APP_CONFIG;
     letter-spacing:.02em; text-shadow:0 0 28px rgba(244,198,106,.3);
   }
   .chnotes{ margin-top:2px; font-size:11px; letter-spacing:.26em; color:#8b879a; }
+  /* 吉他和弦指法图 */
+  .chdiagram{ flex:none; display:flex; justify-content:center; align-items:center; min-height:96px; }
+  .chdiagram svg{ width:128px; height:auto; display:block; }
+  .gcd-empty{ font-size:11px; color:#6f6b7a; }
+  .chcommon-sec{ flex:none; padding:0 14px 6px; }
+  .chcommon-title{ font-size:10px; letter-spacing:.2em; color:#6f6b7a; margin-bottom:6px; }
+  .chcommon{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+  .chcommon-card{ padding:6px 4px 2px; border-radius:10px; border:1px solid rgba(255,255,255,.07); background:rgba(255,255,255,.04); display:flex; align-items:center; justify-content:center; font-family:inherit; }
+  .chcommon-card:active{ transform:scale(.96); background:rgba(244,198,106,.12); }
+  .chcommon-card svg{ width:100%; max-width:70px; height:auto; display:block; }
   .chprog{ flex:none; padding:0 14px; }
   .chprogbar{
     height:8px; border-radius:99px; background:rgba(255,255,255,.08);
@@ -1233,6 +1259,36 @@ window.APP_CONFIG = APP_CONFIG;
   .tun-mute i{ width:8px; height:8px; border-radius:50%; background:rgba(255,255,255,.2); }
   .tun-mute.on{ color:#f0d9a8; border-color:rgba(232,176,75,.4); background:rgba(232,176,75,.1); }
   .tun-mute.on i{ background:#e8b04b; box-shadow:0 0 10px rgba(232,176,75,.85); }
+  /* 标准音播放（A4 可调） */
+  .tun-ref{ display:flex; flex-direction:column; gap:7px; padding-top:2px; }
+  .tun-refrow{ display:flex; align-items:center; gap:7px; }
+  .tun-refstep{
+    width:38px; height:38px; flex:none; border-radius:10px;
+    border:1px solid rgba(255,255,255,.1); background:rgba(255,255,255,.05);
+    color:#e8cf9f; font-family:inherit; font-size:16px; line-height:1;
+  }
+  .tun-refrow b{
+    flex:none; min-width:66px; text-align:center; font-size:13px; font-weight:600;
+    color:#f4d89e; font-variant-numeric:tabular-nums;
+  }
+  .tun-refplay{
+    flex:1; min-width:0; height:38px; border-radius:10px;
+    border:1px solid rgba(232,176,75,.45); background:rgba(232,176,75,.12);
+    color:#f5d79c; font-family:inherit; font-size:11.5px; letter-spacing:.04em;
+  }
+  .tun-refplay.on{
+    background:linear-gradient(180deg,#ff9c9c,#e05252 60%,#a83232);
+    border-color:rgba(255,160,160,.7); color:#fff; font-weight:600;
+  }
+  .tun-refpresets{ display:flex; gap:6px; }
+  .tun-refpresets button{
+    flex:1; min-width:0; height:32px; border-radius:9px; padding:0 4px;
+    border:1px solid rgba(255,255,255,.09); background:rgba(255,255,255,.04);
+    color:#9c98a6; font-family:inherit; font-size:10px; white-space:nowrap;
+  }
+  .tun-refpresets button.on{
+    border-color:rgba(232,176,75,.6); background:rgba(232,176,75,.16); color:#f5d79c;
+  }
 
   /* 窄屏模块收纳菜单 */
   .tabmore{
@@ -1841,9 +1897,674 @@ window.APP_CONFIG = APP_CONFIG;
   .bottom-nav .bn-btn .bn-icon{ font-size:20px; line-height:1; }
   .bottom-nav .bn-btn.active{ color:#f4c66a; }
   #app{ padding-bottom:64px; }
+
+
+  /* ==================== 浅色主题（金色 + 白）：设置里切换 ==================== */
+  body.theme-light{
+    --bg:#f6f0e2;
+    --gold:#c9902c;
+    --gold-deep:#9a6b1a;
+    --text:#2b2416;
+    --muted:#8a8172;
+    --line:rgba(120,90,40,.18);
+    background:#f6f0e2;
+    color:#2b2416;
+  }
+  body.theme-light::before{
+    background:
+      radial-gradient(120% 55% at 50% -8%, rgba(244,198,106,.32), transparent 62%),
+      radial-gradient(100% 50% at 50% 112%, rgba(201,144,44,.10), transparent 72%);
+  }
+  /* 乐器外观：象牙白琴键 / 浅木指板 / 浅色鼓垫 */
+  body.theme-light .piano{
+    background:linear-gradient(180deg,#fdf9f0,#e9dfc9);
+    box-shadow:inset 0 2px 14px rgba(160,111,24,.22), 0 0 0 1px rgba(160,111,24,.22), 0 12px 28px rgba(120,90,40,.16);
+  }
+  body.theme-light .wkey{ border-right-color:rgba(120,90,40,.35); box-shadow:inset 0 -8px 12px rgba(120,90,40,.14); }
+  body.theme-light .bkey{ background:linear-gradient(180deg,#4a3f30 0%,#2a2118 55%,#17110a 100%); }
+  body.theme-light .fret{
+    background:linear-gradient(180deg,#f3e6cc,#e3d2ae);
+    box-shadow:inset 0 0 0 1px rgba(120,90,40,.25), inset 0 -6px 10px rgba(120,90,40,.18);
+  }
+  body.theme-light .gstring::before{ background:linear-gradient(180deg,#b89a6a,#8a6b3e 48%,#5f4726); box-shadow:0 1px 2px rgba(0,0,0,.25); }
+  body.theme-light .slabel{ color:#7a5314; background:rgba(201,144,44,.12); border-color:rgba(201,144,44,.3); }
+  body.theme-light .fretnums{ color:#8a8172; }
+  body.theme-light .guzheng{ background:linear-gradient(180deg,#e8c88e 0%,#d9ae6c 42%,#b98a48 100%); box-shadow:inset 0 2px 18px rgba(120,80,20,.35); }
+  body.theme-light .guzheng::before{ background:linear-gradient(180deg,rgba(120,80,20,.18),rgba(120,80,20,.03)); box-shadow:0 1px 0 rgba(120,80,20,.25); }
+  body.theme-light .pad{ background:radial-gradient(circle at 50% 32%, #fffdf8 0%, #f2e8d4 55%, #dfd0b0 100%); box-shadow:inset 0 2px 10px rgba(160,111,24,.2), 0 6px 14px rgba(120,90,40,.18); }
+  body.theme-light .pad span{ color:#5a4a2c; }
+  body.theme-light .pad em{ color:#8a8172; }
+  body.theme-light .pad.on span{ color:#2b1d08; }
+  /* 轨道 / 进度条 / 滑块底色 */
+  body.theme-light .sg-progress, body.theme-light .sg-timeline-track, body.theme-light .chprogbar,
+  body.theme-light .mtn-dot, body.theme-light .tun-volbar, body.theme-light .recitem .rprog{ background:rgba(160,111,24,.22); }
+  body.theme-light .mini-metro .mm-dot{ background:rgba(160,111,24,.28); }
+  body.theme-light .mini-metro .mm-dot.first{ background:rgba(201,144,44,.55); }
+  body.theme-light .mini-metro .mm-dot.on{ background:#c9902c; box-shadow:0 0 8px rgba(201,144,44,.75); }
+  body.theme-light input[type=range]{ background:rgba(160,111,24,.22); }
+
+  /* —— 浅色主题：通用控件自动映射 —— */
+body.theme-light .brand h1{color:#946e38}
+body.theme-light .modtabs{background:rgba(255,253,248,0.769)}
+body.theme-light .mtab{color:#6b6457}
+body.theme-light .mtab.active{color:#946e38}
+body.theme-light .sustain-btn{border:1px solid rgba(160,111,24,0.333);background:rgba(255,253,248,0.832)}
+body.theme-light .mini-metro{background:rgba(255,253,248,0.748)}
+body.theme-light .mini-metro .mm-label{color:#5f5a4e}
+body.theme-light .mini-metro button{background:rgba(255,253,248,0.79);color:#946e38}
+body.theme-light .mini-metro button.on{color:#946e38}
+body.theme-light .mini-metro .mm-bpm{color:#946e38}
+body.theme-light .mini-metro .mm-unit{color:#6b6457}
+body.theme-light .mini-metro .mm-dot{background:rgba(255,253,248,0.96)}
+body.theme-light #mod-song .mini-metro button{background:rgba(255,253,248,0.79)}
+body.theme-light .ctl > b{color:#946e38}
+body.theme-light input[type=range]{background:rgba(255,253,248,0.96)}
+body.theme-light .gt-field > span{color:#5f5a4e}
+body.theme-light .gt-field select{background:rgba(255,253,248,0.769);color:#946e38}
+body.theme-light .gt-group button{border:1px solid rgba(160,111,24,0.148);background:rgba(255,253,248,0.748);color:#5f5a4e}
+body.theme-light .gt-group button.on{color:#946e38}
+body.theme-light .gt-current{color:#5f5a4e}
+body.theme-light .gt-tip{color:#6b6457}
+body.theme-light nav{background:rgba(255,253,248,0.92)}
+body.theme-light .tab{color:#6b6457}
+body.theme-light .tab.active{color:#946e38}
+body.theme-light .recbtn{border:2px solid #e5dfd1;background:radial-gradient(circle at 50% 32%,#f5f3f0,#f9f8f5 74%)}
+body.theme-light .rectime{color:#5f5a4e}
+body.theme-light .recsub{color:#6b6457}
+body.theme-light .recitem{background:rgba(255,253,248,0.748)}
+body.theme-light .recitem .rname{color:#2f2b22}
+body.theme-light .recitem .rsub{color:#6b6457}
+body.theme-light .recitem .rprog{background:rgba(255,253,248,0.916)}
+body.theme-light .rbtn{color:#946e38}
+body.theme-light .rbtn.del{border-color:rgba(160,111,24,0.222);background:rgba(255,253,248,0.748);color:#6b6457}
+body.theme-light .rbtn.imp{color:#5f5a4e}
+body.theme-light .rec-mini{background:rgba(255,253,248,0.97)}
+body.theme-light .chip{border:1px solid rgba(160,111,24,0.13);background:rgba(255,253,248,0.769);color:#5f5a4e}
+body.theme-light .chmodes button{color:#946e38}
+body.theme-light .chname{color:#946e38;text-shadow:none}
+body.theme-light .chnotes{color:#5f5a4e}
+body.theme-light .gcd-empty{color:#6b6457}
+body.theme-light .chcommon-title{color:#6b6457}
+body.theme-light .chcommon-card{border:1px solid rgba(160,111,24,0.13);background:rgba(255,253,248,0.748)}
+body.theme-light .chprogbar{background:rgba(255,253,248,0.916)}
+body.theme-light .chprogtip{color:#6b6457}
+body.theme-light .chprogtip.live{color:#946e38}
+body.theme-light .preset{border:1px solid rgba(160,111,24,0.13);background:rgba(255,253,248,0.748)}
+body.theme-light .preset b{color:#2f2b22}
+body.theme-light .preset span{color:#6b6457}
+body.theme-light .preset.on b{color:#946e38}
+body.theme-light .tbtn{border:1px solid rgba(160,111,24,0.148);background:rgba(255,253,248,0.79);color:#2f2b22}
+body.theme-light .mt-bar{color:#946e38}
+body.theme-light .mt-fields{color:#6b6457}
+body.theme-light .mt-fields input[type=number]{border:1px solid rgba(160,111,24,0.185);background:rgba(255,253,248,0.79);color:#8f6428}
+body.theme-light .mt-fields select{border:1px solid rgba(160,111,24,0.185);background:rgba(255,253,248,0.79);color:#8f6428}
+body.theme-light .mt-notes{color:#5f5a4e}
+body.theme-light .mtrack{background:rgba(255,253,248,0.748)}
+body.theme-light .mtrack .taudio{color:#5f5a4e}
+body.theme-light .mtrack .tname{color:#5f5a4e}
+body.theme-light .mtrack select{border:1px solid rgba(160,111,24,0.167);background:rgba(255,253,248,0.79);color:#2f2b22}
+body.theme-light .mtrack .mbtn{border:1px solid rgba(160,111,24,0.167);background:rgba(255,253,248,0.748);color:#6b6457}
+body.theme-light .mtrack .mbtn.s.on{color:#946e38}
+body.theme-light .mtrack .mbtn.x{color:#5f5a4e}
+body.theme-light .mt-actions button{color:#946e38}
+body.theme-light .popmenu{background:rgba(255,253,248,0.98)}
+body.theme-light .popmenu button{color:#946e38}
+body.theme-light .ai-entry{color:#946e38}
+body.theme-light .ai-title{color:#946e38}
+body.theme-light .ai-close{border:1px solid rgba(160,111,24,0.185);background:rgba(255,253,248,0.79);color:#5f5a4e}
+body.theme-light .ai-card{color:#5f5a4e}
+body.theme-light .ai-card b{color:#946e38}
+body.theme-light .ai-style{border:1px solid rgba(160,111,24,0.148);background:rgba(255,253,248,0.769);color:#5f5a4e}
+body.theme-light .ai-inten{color:#5f5a4e}
+body.theme-light .ai-inten b{color:#946e38}
+body.theme-light .ai-btn{color:#946e38}
+body.theme-light .ai-reason{color:#5f5a4e}
+body.theme-light .ai-chord{border:1px solid rgba(160,111,24,0.148);background:rgba(255,253,248,0.769);color:#2f2b22}
+body.theme-light .ai-chord small{color:#6b6457}
+body.theme-light .ai-tags button{color:#5f5a4e}
+body.theme-light .ai-inputrow input{border:1px solid rgba(160,111,24,0.185);background:rgba(255,253,248,0.79);color:#2f2b22}
+body.theme-light .ai-hist{border:1px solid rgba(160,111,24,0.185);background:rgba(255,253,248,0.748);color:#5f5a4e}
+body.theme-light .ai-hist.on{color:#946e38}
+body.theme-light .ai-cost{color:#6b6457}
+body.theme-light .ai-cfg{color:#6b6457}
+body.theme-light .ai-cfg input{border:1px solid rgba(160,111,24,0.185);background:rgba(255,253,248,0.79);color:#2f2b22}
+body.theme-light .ag-label{color:#6b6457}
+body.theme-light .ag-chip{border:1px solid rgba(160,111,24,0.148);background:rgba(255,253,248,0.748);color:#5f5a4e}
+body.theme-light .ag-row{color:#5f5a4e}
+body.theme-light .ag-row b{color:#946e38}
+body.theme-light .ag-seedrow input{border:1px solid rgba(160,111,24,0.185);background:rgba(255,253,248,0.79);color:#2f2b22}
+body.theme-light .ag-mini{color:#946e38}
+body.theme-light .ag-info{color:#5f5a4e}
+body.theme-light .ag-info b{color:#946e38}
+body.theme-light .ag-btn{color:#946e38}
+body.theme-light .pr-top{border-bottom:1px solid rgba(160,111,24,0.12)}
+body.theme-light .pr-back{border:1px solid rgba(160,111,24,0.185);background:#f9f7f4;color:#5f5a4e}
+body.theme-light .pr-name{color:#946e38}
+body.theme-light .pr-sel{border:1px solid rgba(160,111,24,0.185);background:rgba(255,253,248,0.79);color:#2f2b22}
+body.theme-light .pr-snaps button{border:1px solid rgba(160,111,24,0.148);background:rgba(255,253,248,0.748);color:#5f5a4e}
+body.theme-light .pr-barslab{color:#5f5a4e}
+body.theme-light .pr-barslab input{border:1px solid rgba(160,111,24,0.185);background:rgba(255,253,248,0.79);color:#2f2b22}
+body.theme-light .pr-tool{color:#946e38}
+body.theme-light .pr-mid{background:#fbfaf8}
+body.theme-light .pr-bot{border-top:1px solid rgba(160,111,24,0.13)}
+body.theme-light .pr-tbtn{color:#946e38}
+body.theme-light .pr-time{color:#5f5a4e}
+body.theme-light .pr-bpmv{color:#946e38}
+body.theme-light .pr-loop{border:1px solid rgba(160,111,24,0.185);background:rgba(255,253,248,0.748);color:#6b6457}
+body.theme-light .pr-act{color:#946e38}
+body.theme-light .mtn-card{background:linear-gradient(180deg,rgba(255,253,248,0.769),rgba(255,253,248,0.664))}
+body.theme-light .mtn-back{border:1px solid rgba(160,111,24,0.185);background:rgba(255,253,248,0.79);color:#5f5a4e}
+body.theme-light .mtn-title{color:#946e38}
+body.theme-light .mtn-step{color:#946e38}
+body.theme-light .mtn-bpm{color:#946e38;text-shadow:none}
+body.theme-light .mtn-bpm-input{color:#946e38}
+body.theme-light .mtn-unit{color:#6b6457}
+body.theme-light .mtn-dot{border:1px solid rgba(160,111,24,0.444)}
+body.theme-light .mtn-sec{color:#6b6457}
+body.theme-light .mtn-sigbtn{border:1px solid rgba(160,111,24,0.167);background:rgba(255,253,248,0.748);color:#5f5a4e}
+body.theme-light .mtn-field label{color:#6b6457}
+body.theme-light .mtn-field select{border:1px solid rgba(160,111,24,0.185);background:rgba(255,253,248,0.79);color:#2f2b22}
+body.theme-light .mtn-vol b{color:#946e38}
+body.theme-light .mtn-tog{border:1px solid rgba(160,111,24,0.167);background:rgba(255,253,248,0.748);color:#5f5a4e}
+body.theme-light .mtn-tog i{background:rgba(255,253,248,0.96)}
+body.theme-light .mtn-tog.on{color:#946e38}
+body.theme-light .mtn-play.on{color:#2f2b22}
+body.theme-light .mtn-tap{color:#946e38}
+body.theme-light .mtn-favbtn{color:#946e38}
+body.theme-light .mtn-fav{border:1px solid rgba(160,111,24,0.185);background:rgba(255,253,248,0.748);color:#5f5a4e}
+body.theme-light .mtn-fav.on{color:#946e38}
+body.theme-light .tun-card{background:linear-gradient(180deg,rgba(255,253,248,0.769),rgba(255,253,248,0.664))}
+body.theme-light .tun-back{border:1px solid rgba(160,111,24,0.185);background:rgba(255,253,248,0.79);color:#5f5a4e}
+body.theme-light .tun-title{color:#946e38}
+body.theme-light .tun-modes{background:rgba(255,253,248,0.79)}
+body.theme-light .tun-mode{color:#5f5a4e}
+body.theme-light .tun-gate p{color:#5f5a4e}
+body.theme-light .tun-gbtn{color:#946e38}
+body.theme-light .tun-note{color:#946e38;text-shadow:none}
+body.theme-light .tun-meta{color:#5f5a4e}
+body.theme-light .tun-verdict{color:#5f5a4e}
+body.theme-light .tun-sec{color:#6b6457}
+body.theme-light .tun-keys button, body.theme-light .tun-octs button{border:1px solid rgba(160,111,24,0.167);background:rgba(255,253,248,0.748);color:#5f5a4e}
+body.theme-light .tun-hold{color:#5f5a4e}
+body.theme-light .tun-vol{color:#6b6457}
+body.theme-light .tun-volbar{background:rgba(255,253,248,0.916)}
+body.theme-light .tun-volbar b{background:linear-gradient(90deg,#ece9e1,#e8b04b)}
+body.theme-light .tun-vol em{color:#5f5a4e}
+body.theme-light .tun-start.on{color:#2f2b22}
+body.theme-light .tun-mute{border:1px solid rgba(160,111,24,0.185);background:rgba(255,253,248,0.748);color:#5f5a4e}
+body.theme-light .tun-mute i{background:rgba(255,253,248,0.96)}
+body.theme-light .tun-mute.on{color:#946e38}
+body.theme-light .tun-refstep{border:1px solid rgba(160,111,24,0.185);background:rgba(255,253,248,0.79);color:#946e38}
+body.theme-light .tun-refrow b{color:#946e38}
+body.theme-light .tun-refplay{color:#946e38}
+body.theme-light .tun-refplay.on{color:#2f2b22}
+body.theme-light .tun-refpresets button{border:1px solid rgba(160,111,24,0.167);background:rgba(255,253,248,0.748);color:#5f5a4e}
+body.theme-light .tun-refpresets button.on{color:#946e38}
+body.theme-light .tabmore{border:1px solid rgba(160,111,24,0.185);background:rgba(255,253,248,0.79);color:#946e38}
+body.theme-light .tabmenu-inner{background:#f8f6f2}
+body.theme-light .tabmenu-inner button{border:1px solid rgba(160,111,24,0.148);background:rgba(255,253,248,0.748);color:#5f5a4e}
+body.theme-light .ear-back{border:1px solid rgba(160,111,24,0.185);background:rgba(255,253,248,0.79);color:#5f5a4e}
+body.theme-light .ear-title{color:#946e38}
+body.theme-light .ear-score{color:#946e38}
+body.theme-light .ear-sec{color:#6b6457}
+body.theme-light .ear-card{color:#946e38}
+body.theme-light .ear-card span{color:#5f5a4e}
+body.theme-light .ear-card em{color:#5f5a4e}
+body.theme-light .ear-card.soon{border-color:rgba(160,111,24,0.148);background:rgba(255,253,248,0.706);color:#6b6457}
+body.theme-light .ear-card.soon em{color:#6b6457}
+body.theme-light .ear-type{border:1px solid rgba(160,111,24,0.148);background:rgba(255,253,248,0.727);color:#5f5a4e}
+body.theme-light .ear-type b{color:#2f2b22}
+body.theme-light .ear-type span{color:#5f5a4e}
+body.theme-light .ear-type i{color:#946e38}
+body.theme-light .ear-type.on b{color:#946e38}
+body.theme-light .ear-type .ear-listen{color:#946e38}
+body.theme-light .ear-row{color:#5f5a4e}
+body.theme-light .ear-row select{border:1px solid rgba(160,111,24,0.185);background:rgba(255,253,248,0.79);color:#2f2b22}
+body.theme-light .ear-row b{color:#946e38}
+body.theme-light .ear-mode{border:1px solid rgba(160,111,24,0.167);background:rgba(255,253,248,0.748);color:#5f5a4e}
+body.theme-light .ear-hitem{background:rgba(255,253,248,0.748);color:#5f5a4e}
+body.theme-light .ear-hitem b{color:#2f2b22}
+body.theme-light .ear-hitem em{color:#6b6457}
+body.theme-light .ear-hdetail{background:rgba(255,253,248,0.685);color:#5f5a4e}
+body.theme-light .ear-hdetail em{color:#5f5a4e}
+body.theme-light .ear-bar{background:rgba(255,253,248,0.916)}
+body.theme-light .ear-ctrl button{border:1px solid rgba(160,111,24,0.167);background:rgba(255,253,248,0.748);color:#5f5a4e}
+body.theme-light .ear-opt{border:1px solid rgba(160,111,24,0.185);background:rgba(255,253,248,0.769);color:#2f2b22}
+body.theme-light .ear-opt span{color:#5f5a4e}
+body.theme-light .ear-fb{color:#5f5a4e}
+body.theme-light .ear-fb.on{background:rgba(255,253,248,0.748)}
+body.theme-light .ear-fb p{color:#5f5a4e}
+body.theme-light .ear-fb .cmp{color:#946e38}
+body.theme-light .ear-acc{color:#946e38;text-shadow:none}
+body.theme-light .ear-accsub{color:#5f5a4e}
+body.theme-light .ear-rank{color:#946e38}
+body.theme-light .ear-wrow{background:rgba(255,253,248,0.748);color:#5f5a4e}
+body.theme-light .ear-wrow b{color:#2f2b22}
+body.theme-light .ear-wrow .wp{color:#946e38}
+body.theme-light .ear-srow{background:rgba(255,253,248,0.706);color:#5f5a4e}
+body.theme-light .ear-acts button{color:#946e38}
+body.theme-light .ir-glabel{color:#6b6457}
+body.theme-light .ir-type{border:1px solid rgba(160,111,24,0.148);background:rgba(255,253,248,0.727);color:#5f5a4e}
+body.theme-light .ir-type b{color:#2f2b22}
+body.theme-light .ir-type b i{color:#946e38}
+body.theme-light .ir-type span{color:#5f5a4e}
+body.theme-light .ir-type.on b{color:#946e38}
+body.theme-light .ir-listen{color:#946e38}
+body.theme-light .ir-mode{border:1px solid rgba(160,111,24,0.167);background:rgba(255,253,248,0.748);color:#5f5a4e}
+body.theme-light .ir-mode b{color:#2f2b22}
+body.theme-light .ir-mode span{color:#5f5a4e}
+body.theme-light .ir-mode.on b{color:#946e38}
+body.theme-light .ir-sw{background:rgba(255,253,248,0.727);color:#5f5a4e}
+body.theme-light .ir-sw > i{background:rgba(255,253,248,0.96)}
+body.theme-light .ir-tag{color:#946e38}
+body.theme-light .ir-ruler{background:rgba(255,253,248,0.706)}
+body.theme-light .ir-cell{color:#6b6457}
+body.theme-light .ir-cell.lit{color:#8f6428;text-shadow:none}
+body.theme-light .ir-count{color:#946e38}
+body.theme-light .ir-crow{background:rgba(255,253,248,0.748);color:#5f5a4e}
+body.theme-light .ir-crow b{color:#2f2b22}
+body.theme-light .ir-crow p{color:#5f5a4e}
+body.theme-light .ir-mrow{background:rgba(255,253,248,0.706);color:#5f5a4e}
+body.theme-light .ir-mrow b{color:#2f2b22}
+body.theme-light .ir-tip{color:#946e38}
+body.theme-light .rh-level{border:1px solid rgba(160,111,24,0.148);background:rgba(255,253,248,0.727);color:#5f5a4e}
+body.theme-light .rh-level b{color:#2f2b22}
+body.theme-light .rh-level span{color:#5f5a4e}
+body.theme-light .rh-level.on b{color:#946e38}
+body.theme-light .rh-option{border:1px solid rgba(160,111,24,0.167);background:rgba(255,253,248,0.727);color:#5f5a4e}
+body.theme-light .rh-option .rh-letter{color:#5f5a4e}
+body.theme-light .rh-cell{border:1px solid rgba(160,111,24,0.222);background:rgba(255,253,248,0.727)}
+body.theme-light .rh-submit, body.theme-light .rh-secondary{color:#946e38}
+body.theme-light .rh-secondary{background:rgba(255,253,248,0.748);border-color:rgba(160,111,24,0.167);color:#5f5a4e}
+body.theme-light .rh-beat{background:rgba(255,253,248,0.96)}
+body.theme-light .rh-tapstatus{color:#5f5a4e}
+body.theme-light .rh-tapcount{color:#5f5a4e}
+body.theme-light .rh-mrow{background:rgba(255,253,248,0.727);color:#5f5a4e}
+body.theme-light .rh-mrow > button{color:#946e38}
+body.theme-light .rh-mrow b{color:#2f2b22}
+body.theme-light .rh-mrow span{color:#5f5a4e}
+body.theme-light .rh-edit-open{color:#946e38}
+body.theme-light .rh-editor-tip{color:#5f5a4e}
+body.theme-light .rh-editor-name{border:1px solid rgba(160,111,24,0.185);background:rgba(255,253,248,0.769);color:#2f2b22}
+body.theme-light .rh-editor-actions button{color:#946e38}
+body.theme-light .ear-hitem .wp{color:#946e38}
+body.theme-light .help-icon{color:#946e38}
+body.theme-light .help-icon:active{color:#8f6428}
+body.theme-light .help-tip{background:#f5f3ef;color:#2f2b22}
+body.theme-light .help-tip::before{border-bottom:6px solid #e5dfd1}
+body.theme-light .help-tip.up::before{border-top:6px solid #e5dfd1}
+body.theme-light .help-sheet{background:#f8f6f2}
+body.theme-light .hs-handle i{background:rgba(255,253,248,0.96)}
+body.theme-light .hs-body h3{color:#946e38}
+body.theme-light .hs-body p{color:#5f5a4e}
+body.theme-light .hs-close{color:#946e38}
+body.theme-light .reclist-head{color:#6b6457}
+body.theme-light .mt-mixhead{color:#6b6457}
+body.theme-light .recpending-head{color:#946e38}
+body.theme-light .recpending-head span{color:#5f5a4e}
+body.theme-light .recpending-row{background:rgba(255,253,248,0.748);border:1px solid rgba(160,111,24,0.13)}
+body.theme-light .recpending-info b{color:#2f2b22}
+body.theme-light .recpending-info i{color:#5f5a4e}
+body.theme-light .recpending-convert, body.theme-light .recpending-del{color:#946e38}
+body.theme-light #mod-fusion .fu-btn{color:#946e38}
+body.theme-light #mod-fusion .fu-import-btn{color:#946e38}
+body.theme-light #mod-fusion .fu-opt-title{color:#946e38}
+body.theme-light #mod-fusion .fu-opt{color:#5f5a4e}
+body.theme-light #mod-fusion .fu-slot{border:1px dashed rgba(160,111,24,0.259);background:rgba(255,253,248,0.706)}
+body.theme-light #mod-fusion .fu-slot span{color:#2f2b22}
+body.theme-light #mod-fusion .fu-slot i{color:#6b6457}
+body.theme-light #mod-fusion .fu-slot i.on{color:#5f5a4e}
+body.theme-light #mod-fusion .fu-config{color:#5f5a4e}
+body.theme-light #mod-fusion .fu-cfg input[type=number]{border:1px solid rgba(160,111,24,0.259);background:rgba(255,253,248,0.79);color:#946e38}
+body.theme-light #mod-fusion .fu-cfg select{border:1px solid rgba(160,111,24,0.259);background:rgba(255,253,248,0.79);color:#946e38}
+body.theme-light #mod-fusion .fu-cfg select option{background:#f8f7f4;color:#946e38}
+body.theme-light #mod-fusion .fu-badge.mid{color:#946e38}
+body.theme-light #mod-fusion .fu-badge.low{background:rgba(255,253,248,0.79);border-color:rgba(160,111,24,0.185);color:#6b6457}
+body.theme-light #mod-fusion .fu-row.low .k, body.theme-light #mod-fusion .fu-row.low .v{color:#6b6457}
+body.theme-light #mod-fusion .fu-warn{color:#946e38}
+body.theme-light #mod-fusion .fu-empty{border:1px dashed rgba(160,111,24,0.222)}
+body.theme-light #mod-fusion .fu-card{border:1px solid rgba(160,111,24,0.148);background:rgba(255,253,248,0.727)}
+body.theme-light #mod-fusion .fu-card-title{color:#946e38}
+body.theme-light #mod-fusion .fu-row{border-top:1px solid rgba(160,111,24,0.12)}
+body.theme-light #mod-fusion .fu-row .k{color:#2f2b22}
+body.theme-light #mod-fusion .fu-row .v{color:#946e38}
+body.theme-light #mod-fusion .fu-badge{color:#946e38}
+body.theme-light .bottom-nav .bn-btn{color:#6b6457}
+body.theme-light .bottom-nav .bn-btn.active{color:#946e38}
+body.theme-light.theme-light .gstring::before{background:linear-gradient(180deg,#b89a6a,#8a6b3e 48%,#f0eee8)}
+body.theme-light.theme-light .sg-progress, body.theme-light.theme-light .sg-timeline-track, body.theme-light.theme-light .chprogbar, body.theme-light.theme-light .mtn-dot, body.theme-light.theme-light .tun-volbar, body.theme-light.theme-light .recitem .rprog{background:rgba(255,253,248,0.72)}
+body.theme-light.theme-light .mini-metro .mm-dot{background:rgba(255,253,248,0.72)}
+body.theme-light.theme-light input[type=range]{background:rgba(255,253,248,0.72)}
+body.theme-light.theme-light .modtabs{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .sustain-btn{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .mini-metro{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .mini-metro button{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light #mod-song .mini-metro button{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .gt-field select{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .gt-group button{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light nav{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .recitem{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .recitem .rprog{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .rbtn.del{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .rec-mini{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .chip{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .chname{text-shadow:none}
+body.theme-light.theme-light .chcommon-card{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .chprogbar{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .preset{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .tbtn{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .mt-fields input[type=number]{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .mt-fields select{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .mtrack{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .mtrack select{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .mtrack .mbtn{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .popmenu{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .ai-close{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .ai-style{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .ai-chord{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .ai-inputrow input{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .ai-hist{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .ai-cfg input{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .ag-chip{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .ag-seedrow input{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .pr-sel{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .pr-snaps button{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .pr-barslab input{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .pr-loop{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .mtn-card{background:linear-gradient(180deg,rgba(255,253,248,0.96),rgba(255,253,248,0.96))}
+body.theme-light.theme-light .mtn-back{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .mtn-bpm{text-shadow:none}
+body.theme-light.theme-light .mtn-sigbtn{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .mtn-field select{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .mtn-tog{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .mtn-fav{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .tun-card{background:linear-gradient(180deg,rgba(255,253,248,0.96),rgba(255,253,248,0.96))}
+body.theme-light.theme-light .tun-back{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .tun-modes{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .tun-note{text-shadow:none}
+body.theme-light.theme-light .tun-keys button, body.theme-light.theme-light .tun-octs button{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .tun-volbar{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .tun-mute{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .tun-refstep{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .tun-refpresets button{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .tabmore{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .tabmenu-inner button{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .ear-back{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .ear-card.soon{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .ear-type{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .ear-row select{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .ear-mode{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .ear-hitem{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .ear-hdetail{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .ear-bar{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .ear-ctrl button{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .ear-opt{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .ear-fb.on{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .ear-acc{text-shadow:none}
+body.theme-light.theme-light .ear-wrow{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .ear-srow{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .ir-type{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .ir-mode{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .ir-sw{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .ir-ruler{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .ir-cell.lit{text-shadow:none}
+body.theme-light.theme-light .ir-crow{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .ir-mrow{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .rh-level{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .rh-option{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .rh-cell{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .rh-secondary{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .rh-mrow{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .rh-editor-name{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light .recpending-row{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light #mod-fusion .fu-slot{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light #mod-fusion .fu-cfg input[type=number]{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light #mod-fusion .fu-cfg select{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light #mod-fusion .fu-badge.low{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light #mod-fusion .fu-card{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light #mod-song .sg-score-chart{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light #mod-song .sg-progress{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light #mod-song .sg-fing-segbtn{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light #mod-song .sg-fing-btn{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light #mod-song .sg-fing-editbtn{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light #mod-song .sg-neck-toggle{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light #mod-song .sg-neck-open.sg-neck-active{text-shadow:none}
+body.theme-light.theme-light #mod-song .sg-follow-segbtn{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light #mod-song .sg-follow-single .sg-follow-singlebtn{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light #mod-song .sg-fing-posbtn{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light #mod-song .sg-fing-confirm button{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light #mod-song .sg-ext-manual{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light #mod-song .sg-ext-baidubtn{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light #mod-song .sg-a2hs{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light #mod-song .sg-chord-name{text-shadow:none}
+body.theme-light.theme-light #mod-song .sg-speedrow button{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light #mod-song .sg-analyze-hint{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light #mod-song .sg-edit-sections button{background:rgba(255,253,248,0.96)}
+body.theme-light.theme-light #mod-song .sg-jp-digit{text-shadow:none}
+body.theme-light.theme-light #mod-song .sg-jp-note.sg-jp-current .sg-jp-digit{text-shadow:none}
+body.theme-light.theme-light #mod-song .sg-cl-seg.on{text-shadow:none}
+body.theme-light.theme-light #mod-song .sg-chord-name{text-shadow:none}
+body.theme-light.theme-light #mod-song .sg-floating-back{background:rgba(255,253,248,0.96)}
+body.theme-light #mod-song{color:#2f2b22}
+body.theme-light #mod-song button{background:#f8f6f3;color:#2f2b22}
+body.theme-light #mod-song button:active{background:#f7f5f1}
+body.theme-light #mod-song input[type=text], body.theme-light #mod-song input[type=search], body.theme-light #mod-song select{border:1px solid rgba(160,111,24,0.185);background:#f9f8f5;color:#2f2b22}
+body.theme-light #mod-song .sg-head h2{color:#946e38}
+body.theme-light #mod-song .sg-head small{color:#5f5a4e}
+body.theme-light #mod-song .sg-help{color:#946e38}
+body.theme-light #mod-song .sg-sub{color:#5f5a4e}
+body.theme-light #mod-song .sg-copyright-note{color:#6b6457}
+body.theme-light #mod-song .sg-search-toggle{border:1px solid rgba(160,111,24,0.222)}
+body.theme-light #mod-song .sg-search-toggle button{color:#5f5a4e}
+body.theme-light #mod-song .sg-search-toggle button.on{color:#946e38}
+body.theme-light #mod-song .sg-back{border:1px solid rgba(160,111,24,0.222);color:#946e38}
+body.theme-light #mod-song .sg-chips button{color:#5f5a4e}
+body.theme-light #mod-song .sg-sortrow{color:#5f5a4e}
+body.theme-light #mod-song .sg-score-hud{color:#5f5a4e}
+body.theme-light #mod-song .sg-score-hud b{color:#946e38}
+body.theme-light #mod-song .sg-score-chart{background:rgba(255,253,248,0.706);border:1px solid rgba(160,111,24,0.13)}
+body.theme-light #mod-song .sg-score-chart .sc-empty{color:#5f5a4e}
+body.theme-light #mod-song .sg-score-chart .sc-meta{color:#5f5a4e}
+body.theme-light #mod-song .sg-song-card{background:linear-gradient(145deg,rgba(255,253,248,0.96),rgba(255,253,248,0.96));border-color:rgba(160,111,24,0.148)}
+body.theme-light #mod-song .sg-card-title{color:#8f6428}
+body.theme-light #mod-song .sg-stars{color:#946e38}
+body.theme-light #mod-song .sg-card-meta{color:#5f5a4e}
+body.theme-light #mod-song .sg-card-chords{color:#5f5a4e}
+body.theme-light #mod-song .sg-card-badge{color:#946e38}
+body.theme-light #mod-song .sg-progress{background:rgba(255,253,248,0.916)}
+body.theme-light #mod-song .sg-card-progress{color:#5f5a4e}
+body.theme-light #mod-song .sg-empty{color:#6b6457}
+body.theme-light #mod-song .sg-melody-topbtn{border:1px solid rgba(160,111,24,0.259);background:#f7f6f2;color:#5f5a4e}
+body.theme-light #mod-song .sg-melody-topbtn:active{background:#f5f3ef}
+body.theme-light #mod-song .sg-melody-head{background:linear-gradient(145deg,rgba(255,253,248,0.96),rgba(255,253,248,0.96))}
+body.theme-light #mod-song .sg-melody-title{color:#946e38}
+body.theme-light #mod-song .sg-melody-track{color:#5f5a4e;border:1px solid rgba(160,111,24,0.259)}
+body.theme-light #mod-song .sg-melody-arrow{color:#946e38}
+body.theme-light #mod-song .sg-melody-song{color:#5f5a4e}
+body.theme-light #mod-song .sg-melody-stats{border:1px solid rgba(160,111,24,0.148);background:#f9f7f4}
+body.theme-light #mod-song .sg-melody-stat + .sg-melody-stat{border-left:1px solid rgba(160,111,24,0.148)}
+body.theme-light #mod-song .sg-melody-stat b{color:#946e38}
+body.theme-light #mod-song .sg-melody-stat i{color:#6b6457}
+@media (max-width:399px) {
+body.theme-light #mod-song .sg-melody-stat:nth-child(3){border-top:1px solid rgba(160,111,24,0.148)}
+body.theme-light #mod-song .sg-melody-stat:nth-child(4){border-top:1px solid rgba(160,111,24,0.148)}
+}
+body.theme-light #mod-song .sg-melody-tablebox{border:1px solid rgba(160,111,24,0.148);background:#f9f8f5}
+body.theme-light #mod-song .sg-melody-table th{background:#f7f6f2;color:#946e38}
+body.theme-light #mod-song .sg-melody-table td{border-bottom:1px solid rgba(160,111,24,0.12);color:#5f5a4e}
+body.theme-light #mod-song .sg-melody-table td:first-child{color:#6b6457}
+body.theme-light #mod-song .sg-melody-table td.sg-melody-name{color:#8f6428}
+body.theme-light #mod-song .sg-melody-more{color:#6b6457;border-top:1px solid rgba(160,111,24,0.12)}
+body.theme-light #mod-song .sg-melody-empty{color:#5f5a4e;border:1px dashed rgba(160,111,24,0.259);background:#f9f7f4}
+body.theme-light #mod-song .sg-fing-section-title{color:#946e38}
+body.theme-light #mod-song .sg-fing-controls{border:1px solid rgba(160,111,24,0.185);background:#f9f7f4}
+body.theme-light #mod-song .sg-fing-group-label{color:#6b6457}
+body.theme-light #mod-song .sg-fing-segbtn{background:rgba(255,253,248,0.79);color:#5f5a4e}
+body.theme-light #mod-song .sg-fing-btn{border:1px solid rgba(160,111,24,0.185);background:rgba(255,253,248,0.748);color:#5f5a4e}
+body.theme-light #mod-song .sg-fing-btn.sg-fing-save{color:#946e38}
+body.theme-light #mod-song .sg-fing-dot{color:#946e38}
+body.theme-light #mod-song .sg-fing-finger{color:#946e38}
+body.theme-light #mod-song .sg-fing-editbtn{border:1px solid rgba(160,111,24,0.185);background:rgba(255,253,248,0.748)}
+body.theme-light #mod-song .sg-neck-box{border:1px solid rgba(160,111,24,0.148);background:#f9f8f5}
+body.theme-light #mod-song .sg-neck-title{color:#6b6457}
+body.theme-light #mod-song .sg-neck-string{color:#5f5a4e}
+body.theme-light #mod-song .sg-neck-cell{background:linear-gradient(180deg,#f8f6f3,#faf8f6)}
+body.theme-light #mod-song .sg-neck-sel b{color:#946e38}
+body.theme-light #mod-song .sg-neck-cur .sg-neck-string{color:#946e38}
+body.theme-light #mod-song .sg-neck-toggle{border:1px solid rgba(160,111,24,0.222);background:rgba(255,253,248,0.748);color:#5f5a4e}
+body.theme-light #mod-song .sg-neck-toggle.on{color:#946e38}
+body.theme-light #mod-song .sg-neck-cell.sg-neck-active b{color:#2f2b22}
+body.theme-light #mod-song .sg-neck-open.sg-neck-active{color:#2f2b22;text-shadow:none}
+body.theme-light #mod-song .sg-follow-controls{border:1px solid rgba(160,111,24,0.185);background:#f9f7f4}
+body.theme-light #mod-song .sg-follow-label{color:#6b6457}
+body.theme-light #mod-song .sg-follow-segbtn{border:1px solid rgba(160,111,24,0.185);background:rgba(255,253,248,0.748);color:#5f5a4e}
+body.theme-light #mod-song .sg-follow-count{color:#946e38}
+body.theme-light #mod-song .sg-follow-single .sg-follow-singlebtn{border:1px solid rgba(160,111,24,0.185);background:rgba(255,253,248,0.748);color:#5f5a4e}
+body.theme-light #mod-song .sg-follow-singlebtn.sg-follow-slow.on{color:#946e38}
+body.theme-light #mod-song .sg-follow-info-title{color:#946e38}
+body.theme-light #mod-song .sg-follow-info-pos{color:#5f5a4e}
+body.theme-light #mod-song .sg-follow-info-dur{color:#5f5a4e}
+body.theme-light #mod-song .sg-loop-select-bar button{color:#946e38}
+body.theme-light #mod-song .sg-fing-posbtn{border:1px solid rgba(160,111,24,0.259);background:rgba(255,253,248,0.79);color:#5f5a4e}
+body.theme-light #mod-song .sg-fing-posbtn.on{color:#946e38}
+body.theme-light #mod-song .sg-fing-confirm{border-top:1px solid rgba(160,111,24,0.148)}
+body.theme-light #mod-song .sg-fing-confirm button{border:1px solid rgba(160,111,24,0.259);background:rgba(255,253,248,0.832);color:#5f5a4e}
+body.theme-light #mod-song .sg-ext-card{background:linear-gradient(145deg,rgba(255,253,248,0.96),rgba(255,253,248,0.96));border:1px solid rgba(160,111,24,0.148)}
+body.theme-light #mod-song .sg-ext-title{color:#8f6428}
+body.theme-light #mod-song .sg-ext-meta{color:#5f5a4e}
+body.theme-light #mod-song .sg-ext-note{color:#946e38}
+body.theme-light #mod-song .sg-guide .sg-ext-note{color:#5f5a4e}
+body.theme-light #mod-song .sg-ext-actions .sg-ext-sub{color:#946e38}
+body.theme-light #mod-song .sg-ext-chords{color:#5f5a4e}
+body.theme-light #mod-song .sg-ext-detail{color:#5f5a4e}
+body.theme-light #mod-song .sg-ext-prog{color:#946e38}
+body.theme-light #mod-song .sg-search-type{border:1px solid rgba(160,111,24,0.222)}
+body.theme-light #mod-song .sg-ext-link{background:linear-gradient(145deg,rgba(255,253,248,0.96),rgba(255,253,248,0.96));border:1px solid rgba(160,111,24,0.148)}
+body.theme-light #mod-song .sg-ext-link:active{background:#f7f5f1}
+body.theme-light #mod-song .sg-ext-badge{color:#946e38}
+body.theme-light #mod-song .sg-ext-group-title{color:#946e38}
+body.theme-light #mod-song .sg-ext-link{background:linear-gradient(145deg,rgba(255,253,248,0.96),rgba(255,253,248,0.96));border:1px solid rgba(160,111,24,0.148)}
+body.theme-light #mod-song .sg-ext-link:active{background:#f7f5f1}
+body.theme-light #mod-song .sg-ext-copy{color:#946e38}
+body.theme-light #mod-song .sg-ext-copyhint{color:#5f5a4e}
+body.theme-light #mod-song .sg-ext-manual{background:rgba(255,253,248,0.874);color:#8f6428}
+body.theme-light #mod-song .sg-ext-url{color:#6b6457}
+body.theme-light #mod-song .sg-ext-scorecard{border:1px solid rgba(160,111,24,0.148);background:linear-gradient(145deg,rgba(255,253,248,0.96),rgba(255,253,248,0.96))}
+body.theme-light #mod-song .sg-ext-baidubtn{border:1px solid rgba(160,111,24,0.259);background:rgba(255,253,248,0.832);color:#2f2b22}
+body.theme-light #mod-song .sg-ext-post-tip{color:#5f5a4e}
+body.theme-light #mod-song .sg-rate-badge{color:#946e38}
+body.theme-light #mod-song .sg-rating{color:#5f5a4e}
+body.theme-light #mod-song .sg-rating-label{color:#5f5a4e}
+body.theme-light #mod-song .sg-star-fill{color:#946e38}
+body.theme-light #mod-song .sg-rating-value{color:#5f5a4e}
+body.theme-light #mod-song .sg-offline{color:#8f6428}
+body.theme-light #mod-song .sg-a2hs{background:rgba(255,253,248,0.97);color:#2f2b22}
+body.theme-light #mod-song .sg-chord-name{color:#946e38;text-shadow:none}
+body.theme-light #mod-song .sg-chord-actual{color:#5f5a4e}
+body.theme-light #mod-song .sg-next{color:#6b6457;background:#f9f8f5}
+body.theme-light #mod-song .sg-dfret{background:#edeae3}
+body.theme-light #mod-song .sg-dopen{color:#5f5a4e}
+body.theme-light #mod-song .sg-dbase{color:#6b6457}
+body.theme-light #mod-song .sg-finger-step{color:#946e38}
+body.theme-light #mod-song .sg-finger-arrow{color:#6b6457}
+body.theme-light #mod-song .sg-finger-step.sg-finger-done{color:#946e38}
+body.theme-light #mod-song .sg-gmarker.open{background:#f8f7f3;color:#946e38}
+body.theme-light #mod-song .sg-lyrics-shell{border:1px solid rgba(160,111,24,0.13)}
+body.theme-light #mod-song .sg-lyric-line.current{color:#2f2b22}
+body.theme-light #mod-song .sg-lyrics-static{color:#5f5a4e}
+body.theme-light #mod-song .sg-static-tip{color:#6b6457;border-top:1px solid rgba(160,111,24,0.12)}
+body.theme-light #mod-song .sg-no-lyrics{color:#6b6457}
+body.theme-light #mod-song .sg-transport{border-top:1px solid rgba(160,111,24,0.12)}
+body.theme-light #mod-song .sg-timeline-track{background:#f5f4f0}
+body.theme-light #mod-song .sg-time{color:#6b6457}
+body.theme-light #mod-song .sg-speedrow button{border:1px solid rgba(160,111,24,0.167);background:rgba(255,253,248,0.748);color:#5f5a4e}
+body.theme-light #mod-song .sg-speedrow button.on{color:#946e38}
+body.theme-light #mod-song .sg-audio-only-tip{color:#946e38}
+body.theme-light #mod-song .sg-melody-note{color:#5f5a4e}
+body.theme-light #mod-song .sg-analyze-hint{background:rgba(255,253,248,0.79);border:1px solid rgba(160,111,24,0.185);color:#5f5a4e}
+body.theme-light #mod-song .sg-analyze-hint button{color:#946e38}
+body.theme-light #mod-song .sg-analyze-bar{background:rgba(255,253,248,0.96)}
+body.theme-light #mod-song .sg-footer{background:rgba(255,253,248,0.96)}
+body.theme-light #mod-song .sg-copyright-tip{color:#5f5a4e}
+body.theme-light #mod-song .sg-main-play.on{background:linear-gradient(145deg,#dcb96f,#eae7df)}
+body.theme-light #mod-song .sg-aux button{color:#5f5a4e;border-color:rgba(160,111,24,0.148)}
+body.theme-light #mod-song .sg-aux button.on{color:#946e38}
+body.theme-light #mod-song .sg-aux .sg-help{background:#f8f7f4}
+body.theme-light #mod-song .sg-setting{border-bottom:1px solid rgba(160,111,24,0.12)}
+body.theme-light #mod-song .sg-setting>label, body.theme-light #mod-song .sg-setting-label{color:#2f2b22}
+body.theme-light #mod-song .sg-setting output{color:#946e38}
+body.theme-light #mod-song .sg-setting small{color:#6b6457}
+body.theme-light #mod-song .sg-switch{color:#5f5a4e}
+body.theme-light #mod-song .sg-stat{background:#f8f6f3}
+body.theme-light #mod-song .sg-stat b{color:#946e38}
+body.theme-light #mod-song .sg-stat span{color:#6b6457}
+body.theme-light #mod-song .a2hs-card-text b{color:#946e38}
+body.theme-light #mod-song .a2hs-card-text span{color:#6b6457}
+body.theme-light #mod-song .a2hs-card-close{color:#6b6457}
+body.theme-light #mod-song .upd-text span{color:#6b6457}
+body.theme-light #mod-song .upd-btn{color:#2f2b22}
+body.theme-light #mod-song .upd-close{color:#6b6457}
+body.theme-light #mod-song .sg-section-title{color:#946e38}
+body.theme-light #mod-song .sg-song-edit input[type=number]{border:1px solid rgba(160,111,24,0.259);background:#f9f7f4;color:#2f2b22}
+body.theme-light #mod-song .sg-edit-sections button{border:1px solid rgba(160,111,24,0.222);background:rgba(255,253,248,0.748);color:#5f5a4e}
+body.theme-light #mod-song .sg-edit-sections button.on{color:#946e38}
+body.theme-light #mod-song .sg-edit-chords .sg-chord-edit{color:#5f5a4e}
+body.theme-light #mod-song .sg-edit-chords select{border:1px solid rgba(160,111,24,0.259);background:#f9f7f4;color:#2f2b22}
+body.theme-light #mod-song .sg-history-row, body.theme-light #mod-song .sg-lyric-result{border:1px solid rgba(160,111,24,0.13);background:#f9f7f4}
+body.theme-light #mod-song .sg-history-row b{color:#2f2b22}
+body.theme-light #mod-song .sg-history-row span, body.theme-light #mod-song .sg-history-row em{color:#6b6457}
+body.theme-light #mod-song .sg-about{color:#5f5a4e;background:#f9f7f4;border:1px solid rgba(160,111,24,0.12)}
+body.theme-light #mod-song .sg-advanced-toggle{border:1px solid rgba(160,111,24,0.259);color:#5f5a4e}
+body.theme-light #mod-song .sg-lyric-result p{color:#6b6457}
+body.theme-light #mod-song .sg-notice-card{background:#f7f6f2}
+body.theme-light #mod-song .sg-notice-card h3{color:#946e38}
+body.theme-light #mod-song .sg-notice-card p{color:#5f5a4e}
+body.theme-light #mod-song .sg-notice-card .sg-paste-tip{color:#5f5a4e}
+body.theme-light #mod-song .sg-notice-card textarea{background:#f9f8f5;border:1px solid rgba(160,111,24,0.222);color:#2f2b22}
+body.theme-light #mod-song .sg-notice-actions button[data-action="paste-cancel"], body.theme-light #mod-song .sg-notice-actions button[data-action="import-cancel"], body.theme-light #mod-song .sg-notice-actions button[data-action="title-cancel"], body.theme-light #mod-song .sg-notice-actions button[data-action="delete-cancel"]{border:1px solid rgba(160,111,24,0.259);color:#5f5a4e}
+body.theme-light #mod-song .sg-notice-actions button[data-action="delete-confirm"]{color:#2f2b22}
+body.theme-light #mod-song .sg-notice-card input[type="text"]{background:#f9f8f5;border:1px solid rgba(160,111,24,0.222);color:#2f2b22}
+body.theme-light #mod-song .sg-fingdetail-btn{color:#946e38}
+body.theme-light #mod-song .sg-jianpu-shell{border:1px solid rgba(160,111,24,0.13)}
+body.theme-light #mod-song .sg-jp-barnum{color:#6b6457}
+body.theme-light #mod-song .sg-jp-barline{color:rgba(58,48,32,0.5)}
+body.theme-light #mod-song .sg-jp-note{color:#2f2b22}
+body.theme-light #mod-song .sg-jp-chord{color:#5f5a4e}
+body.theme-light #mod-song .sg-jp-digit{text-shadow:none}
+body.theme-light #mod-song .sg-jp-rest{color:#5f5a4e}
+body.theme-light #mod-song .sg-jp-note.sg-jp-current{color:#946e38}
+body.theme-light #mod-song .sg-jp-note.sg-jp-current .sg-jp-digit{color:#946e38;text-shadow:none}
+body.theme-light #mod-song .sg-jp-note.sg-jp-current .sg-jp-chord{color:#946e38}
+body.theme-light #mod-song .sg-jp-empty{color:#6b6457}
+body.theme-light #mod-song .sg-lyrics-shell{border:1px solid rgba(160,111,24,0.13)}
+body.theme-light #mod-song .sg-compact-lyric{color:#5f5a4e}
+body.theme-light #mod-song .sg-cl-seg.on{color:#946e38;text-shadow:none}
+body.theme-light #mod-song .sg-lyrics-static{color:#5f5a4e}
+body.theme-light #mod-song .sg-cp-chord{color:#5f5a4e}
+body.theme-light #mod-song .sg-cp-chord.on{color:#946e38}
+body.theme-light #mod-song .sg-cp-arrow{color:#6b6457}
+body.theme-light #mod-song .sg-cp-more{color:#6b6457}
+body.theme-light #mod-song .sg-chord-labelline{color:#5f5a4e}
+body.theme-light #mod-song .sg-chord-label{color:#946e38}
+body.theme-light #mod-song .sg-next{color:#6b6457}
+body.theme-light #mod-song .sg-chord-name{color:#946e38;text-shadow:none}
+body.theme-light #mod-song .sg-note-caption{color:#5f5a4e}
+body.theme-light #mod-song .sg-passing-tag{color:#946e38}
+body.theme-light #mod-song .sg-chord-actual{color:#5f5a4e}
+body.theme-light #mod-song .sg-finger-order{color:#5f5a4e}
+body.theme-light #mod-song .sg-finger-prefix{color:#5f5a4e}
+body.theme-light #mod-song .sg-finger-step{color:#946e38}
+body.theme-light #mod-song .sg-finger-step.sg-finger-done{color:#946e38}
+body.theme-light #mod-song .sg-finger-arrow{color:#6b6457}
+body.theme-light #mod-song .sg-fing-modal-sheet{background:#f7f6f2}
+body.theme-light #mod-song .sg-fing-modal-head{border-bottom:1px solid rgba(160,111,24,0.13)}
+body.theme-light #mod-song .sg-fing-modal-head h3{color:#946e38}
+body.theme-light #mod-song .sg-footer{background:rgba(255,253,248,0.96)}
+body.theme-light #mod-song .sg-floating-back{color:#946e38;background:rgba(255,253,248,0.92)}
 </style>
 </head>
 <body>
+<script>try{if(localStorage.getItem('chuxian_theme')==='light')document.body.classList.add('theme-light');}catch(e){}</script>
 <div id="app">
   <header>
     <div class="topbar">
@@ -1871,6 +2592,15 @@ window.APP_CONFIG = APP_CONFIG;
       <label class="ctl"><span>混响</span><input id="sRev" type="range" min="0" max="100" step="1" value="25"><b id="vRev">25</b></label>
       <label class="ctl"><span>八度</span><input id="sOct" type="range" min="2" max="6" step="1" value="4"><b id="vOct">4</b></label>
       <button id="sSustain" class="ctl sustain-btn" type="button" title="开启后松开琴键声音自然衰减，模拟钢琴延音踏板">延音</button>
+      <div class="mini-metro" id="miniMetroPlay" data-mini-metro="play">
+        <span class="mm-label">节拍器</span>
+        <button type="button" data-mm="play" aria-label="播放节拍器"></button>
+        <button type="button" data-mm="minus" aria-label="减慢">−</button>
+        <b class="mm-bpm" data-mm="bpm">90</b>
+        <span class="mm-unit">BPM</span>
+        <button type="button" data-mm="plus" aria-label="加快">+</button>
+        <span class="mm-dots" data-mm="dots"></span>
+      </div>
     </div>
   </header>
 
@@ -1990,11 +2720,16 @@ window.APP_CONFIG = APP_CONFIG;
           <div class="chname" id="chName">C</div>
           <div class="chnotes" id="chNotes">C-E-G</div>
         </div>
+        <div class="chdiagram" id="chDiagram" aria-label="当前和弦吉他指法图"></div>
         <div class="chprog">
           <div class="chprogbar" id="chProgBar"><i></i></div>
           <div class="chprogtip" id="chProgTip">点击下方进行开始播放</div>
         </div>
         <div class="chpresets" id="chPresets"></div>
+        <div class="chcommon-sec">
+          <div class="chcommon-title">常用和弦指法（点按试听）</div>
+          <div class="chcommon" id="chCommon"></div>
+        </div>
       </div>
     </div>
 
@@ -2311,6 +3046,21 @@ window.APP_CONFIG = APP_CONFIG;
               <div class="tun-keys" id="tunKeys"></div>
               <div class="tun-octs" id="tunOcts"></div>
               <div class="tun-hold" id="tunHold"></div>
+            </div>
+
+            <div class="tun-ref">
+              <div class="tun-sec">标准音 A4（可调）</div>
+              <div class="tun-refrow">
+                <button type="button" class="tun-refstep" id="tunA4Minus" aria-label="降低 A4">−</button>
+                <b id="tunA4Val">440 Hz</b>
+                <button type="button" class="tun-refstep" id="tunA4Plus" aria-label="升高 A4">+</button>
+                <button type="button" class="tun-refplay" id="tunRefBtn">▶ 播放标准音</button>
+              </div>
+              <div class="tun-refpresets" id="tunRefPresets">
+                <button type="button" data-a4="440">440 国际</button>
+                <button type="button" data-a4="442">442 管弦</button>
+                <button type="button" data-a4="415">415 巴洛克</button>
+              </div>
             </div>
 
             <div class="tun-wave">
@@ -5788,7 +6538,15 @@ const FINGERINGS = {
   Dm7: { frets: [-1, -1, 0, 2, 1, 1], fingers: [0, 0, 0, 2, 1, 1] },
   Am7: { frets: [0, 0, 2, 0, 1, 0], fingers: [0, 0, 2, 0, 1, 0] },
   'G/B': { frets: [-1, 2, 0, 0, 0, 3], fingers: [0, 1, 0, 0, 0, 3] },
-  Dm: { frets: [-1, -1, 0, 2, 3, 1], fingers: [0, 0, 0, 2, 3, 1] }
+  Dm: { frets: [-1, -1, 0, 2, 3, 1], fingers: [0, 0, 0, 2, 3, 1] },
+  A: { frets: [-1, 0, 2, 2, 2, 0], fingers: [0, 0, 1, 2, 3, 0] },
+  A7: { frets: [-1, 0, 2, 0, 2, 0], fingers: [0, 0, 2, 0, 3, 0] },
+  G7: { frets: [3, 2, 0, 0, 0, 1], fingers: [3, 2, 0, 0, 0, 1] },
+  C7: { frets: [-1, 3, 2, 3, 1, 0], fingers: [0, 3, 2, 4, 1, 0] },
+  Fmaj7: { frets: [-1, -1, 3, 2, 1, 0], fingers: [0, 0, 3, 2, 1, 0] },
+  Em7: { frets: [0, 2, 2, 0, 3, 0], fingers: [0, 1, 2, 0, 3, 0] },
+  D7: { frets: [-1, -1, 0, 2, 1, 2], fingers: [0, 0, 0, 2, 1, 3] },
+  E7: { frets: [0, 2, 0, 1, 0, 0], fingers: [0, 2, 0, 1, 0, 0] }
 };
 
 const DEFAULT_SETTINGS = {
@@ -5824,7 +6582,7 @@ const S = {
   ready: false, inModule: false, root: null, shell: null, el: {},
   view: 'library', returnView: 'library', lyricReturn: 'library',
   builtIn: [], custom: [], songs: [], history: [],
-  search: '', difficulty: 0, sort: 'default', importMessage: '',
+  search: '', difficulty: 0, sort: 'default', keyFilter: '', importMessage: '',
   searchMode: 'local', searchType: 'all', pendingImport: null, externalResults: [], externalRequest: 0,
   ratings: new Map(), offline: false, a2hsDismissed: false, drumResolve: null,
   pendingDelete: null, longPressTimer: 0, longPressAt: 0, longPressCard: null,
@@ -6012,19 +6770,20 @@ function installPwaManifest() {
   } catch { /* manifest 失败不影响主流程 */ }
 }
 
-/* v18：SW 预缓存策略 —— 首次安装时缓存 shell（HTML）、图标、manifest 与曲库数据 songs.json，
-   断网时直接从缓存返回 shell 与曲库，离线可弹。逐个 add 容错，单个资源失败不影响整体安装。
+/* v19：SW 预缓存策略 —— 首次安装时缓存 shell（HTML）、图标、manifest、曲库数据 songs.json 与 MP3 编码器 lame.min.js，
+   断网时直接从缓存返回 shell 与曲库，离线可弹、可导出 MP3。逐个 add 容错，单个资源失败不影响整体安装。
    跨域请求（歌词/外部搜索）不缓存，失败时自然走网络错误提示。 */
 const OFFLINE_SW_SOURCE = `
-const CACHE_NAME = 'chuxian-shell-v18';
+const CACHE_NAME = 'chuxian-shell-v19';
 const PRECACHE_URLS = [
   self.registration.scope,
-  self.registration.scope + '?v=18',
+  self.registration.scope + '?v=19',
   self.registration.scope + 'manifest.json',
   self.registration.scope + 'icon-192.png',
   self.registration.scope + 'icon-512.png',
   self.registration.scope + 'apple-touch-icon.png',
   self.registration.scope + 'songs.json',
+  self.registration.scope + 'lame.min.js',
 ];
 
 self.addEventListener('install', (event) => {
@@ -6630,7 +7389,7 @@ function importCustomSongs(jsonText) {
 
 function loadHistory() {
   const history = readJSON(HISTORY_KEY, []);
-  S.history = Array.isArray(history) ? history.filter((item) => item && typeof item === 'object').slice(0, 20) : [];
+  S.history = Array.isArray(history) ? history.filter((item) => item && typeof item === 'object').slice(0, 50) : [];
 }
 
 /* 弹窗：导入简谱谱子 */
@@ -6856,6 +7615,13 @@ const STYLE_TEXT = `
 #mod-song .sg-sortrow{display:flex;align-items:center;gap:8px;color:#8d8996;font-size:12px;margin-bottom:10px;flex-wrap:wrap}#mod-song .sg-sortrow select{width:auto;flex:1 1 120px;min-width:100px}#mod-song .sg-sortrow [data-role="song-count"]{flex:none;white-space:nowrap}
 #mod-song .sg-import-status{font-size:12px;line-height:1.5;color:#ef9c91;white-space:pre-wrap;margin:5px 0 10px}
 #mod-song .sg-library-list{display:grid;gap:10px}
+#mod-song .sg-score-hud{flex:none;display:flex;align-items:center;gap:12px;margin:0 14px 6px;padding:5px 10px;border-radius:9px;background:rgba(244,198,106,.08);box-shadow:inset 0 0 0 1px rgba(244,198,106,.2);font-size:11px;color:#b9b2c2;white-space:nowrap;overflow-x:auto;scrollbar-width:none}
+#mod-song .sg-score-hud[hidden]{display:none}
+#mod-song .sg-score-hud b{color:#f4d89e;font-size:13px;font-variant-numeric:tabular-nums}
+#mod-song .sg-score-chart{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:10px;margin-bottom:12px}
+#mod-song .sg-score-chart svg{display:block;width:100%;height:auto}
+#mod-song .sg-score-chart .sc-empty{font-size:12px;color:#8d8996;text-align:center;padding:14px 0}
+#mod-song .sg-score-chart .sc-meta{display:flex;justify-content:space-between;font-size:10px;color:#8d8996;margin-top:6px}
 #mod-song .sg-song-card{display:block;text-align:left;width:100%;max-width:100%;box-sizing:border-box;padding:13px;margin-left:-7px;background:linear-gradient(145deg,rgba(34,34,43,.96),rgba(18,19,25,.96));border-color:rgba(255,255,255,.08);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #mod-song .sg-song-card.sg-longpress{filter:grayscale(1) brightness(.62);transform:scale(.98);border-color:rgba(244,198,106,.5)}
 #mod-song .sg-card-top{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap;max-width:100%}#mod-song .sg-card-title{font-size:16px;color:#f1e6d1;flex:1;min-width:0;overflow-wrap:anywhere}
@@ -7474,7 +8240,7 @@ function buildModule() {
       <div class="sg-search-toggle sg-search-type" data-role="search-type" hidden><button data-action="search-type" data-type="all" class="on">全部</button><button data-action="search-type" data-type="lyric">歌词</button><button data-action="search-type" data-type="midi">MIDI</button><button data-action="search-type" data-type="accompaniment">伴奏</button><button data-action="search-type" data-type="tab">曲谱</button></div>
       <div class="sg-actions" style="margin:0 0 10px"><button data-action="open-external-score">搜索曲谱</button></div>
       <div class="sg-chips" data-role="difficulty"><button class="on" data-difficulty="0">全部</button><button data-difficulty="1">⭐入门</button><button data-difficulty="2">⭐⭐进阶</button><button data-difficulty="3">⭐⭐⭐挑战</button></div>
-      <div class="sg-sortrow"><span>排序</span><select data-role="sort" aria-label="曲库排序"><option value="default">默认</option><option value="difficulty">难度</option><option value="duration">时长</option><option value="rating-desc">评分从高到低</option><option value="rating-asc">评分从低到高</option></select><span data-role="song-count"></span></div>
+      <div class="sg-sortrow"><span>排序</span><select data-role="sort" aria-label="曲库排序"><option value="default">默认</option><option value="difficulty">难度</option><option value="duration">时长</option><option value="recent">最近练习</option><option value="rating-desc">评分从高到低</option><option value="rating-asc">评分从低到高</option></select><span>调性</span><select data-role="key-filter" aria-label="按调性筛选"><option value="">全部</option><option value="C">C</option><option value="C#">C#/Db</option><option value="D">D</option><option value="D#">D#/Eb</option><option value="E">E</option><option value="F">F</option><option value="F#">F#/Gb</option><option value="G">G</option><option value="G#">G#/Ab</option><option value="A">A</option><option value="A#">A#/Bb</option><option value="B">B</option></select><span data-role="song-count"></span></div>
       <div class="sg-import-status" data-role="import-status" role="status"></div>
       <div class="sg-library-list" data-role="library-list"></div>
     </div>
@@ -7503,6 +8269,16 @@ function buildModule() {
     <button type="button" class="sg-floating-back" data-action="floating-back" aria-label="返回曲库">← 返回</button>
     <div class="sg-head"><button class="sg-iconbtn sg-head-back" data-action="close-practice" aria-label="返回曲库">← 返回</button><h2><span data-role="practice-title">歌曲</span><small data-role="practice-key"></small></h2><span class="help-icon sg-help" data-help="song_play">?</span><button class="sg-iconbtn" data-action="open-settings" aria-label="打开设置">⚙</button></div>
     <div class="sg-sections-row"><div class="sg-sections" data-role="sections"></div><button type="button" class="sg-fingdetail-btn" data-role="fingering-btn" data-action="open-fingering-detail" hidden>指法详情</button></div>
+    <div class="mini-metro" data-mini-metro="song">
+      <span class="mm-label">节拍器</span>
+      <button type="button" data-mm="play" aria-label="播放节拍器"></button>
+      <button type="button" data-mm="minus" aria-label="减慢">−</button>
+      <b class="mm-bpm" data-mm="bpm">90</b>
+      <span class="mm-unit">BPM</span>
+      <button type="button" data-mm="plus" aria-label="加快">+</button>
+      <span class="mm-dots" data-mm="dots"></span>
+    </div>
+    <div class="sg-score-hud" data-role="score-hud" hidden><span>命中率 <b data-role="score-acc">--</b></span><span>连击 <b data-role="score-combo">0</b></span><span>最高连击 <b data-role="score-max">0</b></span></div>
     <div class="sg-jianpu-shell" data-role="jianpu-shell" hidden>
       <div class="sg-jianpu-scroll" data-role="jianpu-scroll"><div class="sg-jianpu-track" data-role="jianpu-track"></div></div>
     </div>
@@ -7540,6 +8316,9 @@ function buildModule() {
   <section class="sg-view" data-view="settings">
     <div class="sg-head"><button class="sg-iconbtn" data-nav="mine" aria-label="返回我的">←</button><h2>跟弹设置</h2></div>
     <div class="sg-scroll">
+      <h3 class="sg-section-title">外观</h3>
+      <div class="sg-setting"><label>主题<select data-role="theme-select"><option value="dark">深色（默认）</option><option value="light">浅色（金色 + 白）</option></select></label><small>浅色主题为金色 + 白色配色，切换后立即生效并记住选择。</small></div>
+      <h3 class="sg-section-title">乐器与伴奏</h3>
       <div class="sg-setting"><label>乐器<select data-setting="instrument"><option value="guitar">吉他</option><option value="piano">钢琴</option></select></label></div>
       <div class="sg-setting" data-role="timbre-setting"><label>吉他音色<select data-setting="timbre"><option value="nylonGuitar">尼龙弦</option><option value="steelGuitar">钢弦</option><option value="electricGuitar">电吉他</option></select></label></div>
       <div class="sg-setting"><label>Capo 变调夹<span class="help-icon sg-help" data-tooltip="song_capo">?</span><select data-setting="capo"><option value="0">0 品</option><option value="1">1 品</option><option value="2">2 品</option><option value="3">3 品</option><option value="4">4 品</option><option value="5">5 品</option></select></label><small data-role="capo-preview">选一首歌后会显示实际和弦名。</small></div>
@@ -7573,7 +8352,7 @@ function buildModule() {
       </div>
     </div>
   </section>
-  <section class="sg-view" data-view="mine"><div class="sg-head"><h2>我的</h2></div><div class="sg-scroll"><div class="upd-card" data-role="update-card" hidden><div class="upd-text"><b>发现新版本 <span data-role="update-ver"></span></b><span>点击下载安装，同签名可覆盖，数据不丢</span></div><a class="upd-btn" data-role="update-link" href="https://github.com/Ay1444/chuxian-app/releases/latest/download/chuxian.apk" target="_blank" rel="noopener">更新</a><button type="button" class="upd-close" data-role="update-dismiss" aria-label="关闭">×</button></div><div class="a2hs-card" data-role="a2hs-card" hidden><div class="a2hs-card-icon">📱</div><div class="a2hs-card-text"><b>安装到桌面</b><span>离线使用，全屏体验</span></div><button type="button" data-action="a2hs-install" class="a2hs-card-btn">安装</button><button type="button" data-action="a2hs-close" class="a2hs-card-close" aria-label="关闭">×</button></div><div class="sg-actions" style="margin:0 0 12px"><button data-nav="settings" style="flex:1">⚙ 跟弹设置</button><button data-nav="about" style="flex:1">ℹ 关于</button></div><a href="https://github.com/Ay1444/chuxian-app/releases/latest/download/chuxian.apk" target="_blank" rel="noopener" style="display:block;text-align:center;padding:12px;margin-bottom:12px;border-radius:10px;background:#f4c66a;color:#1a1408;font-weight:600;text-decoration:none;font-size:14px;">📥 下载最新版本</a><div class="sg-stat-grid"><div class="sg-stat"><b data-role="week-time">0 秒</b><span>本周总时长</span></div><div class="sg-stat"><b data-role="history-count">0</b><span>已保存练习记录</span></div></div><h3 class="sg-section-title">最常练 Top 5</h3><div data-role="top-songs"></div><h3 class="sg-section-title">最近 20 条</h3><div data-role="history-list"></div></div></section>
+  <section class="sg-view" data-view="mine"><div class="sg-head"><h2>我的</h2></div><div class="sg-scroll"><div class="upd-card" data-role="update-card" hidden><div class="upd-text"><b>发现新版本 <span data-role="update-ver"></span></b><span>点击下载安装，同签名可覆盖，数据不丢</span></div><a class="upd-btn" data-role="update-link" href="https://github.com/Ay1444/chuxian-app/releases/latest/download/chuxian.apk" target="_blank" rel="noopener">更新</a><button type="button" class="upd-close" data-role="update-dismiss" aria-label="关闭">×</button></div><div class="a2hs-card" data-role="a2hs-card" hidden><div class="a2hs-card-icon">📱</div><div class="a2hs-card-text"><b>安装到桌面</b><span>离线使用，全屏体验</span></div><button type="button" data-action="a2hs-install" class="a2hs-card-btn">安装</button><button type="button" data-action="a2hs-close" class="a2hs-card-close" aria-label="关闭">×</button></div><div class="sg-actions" style="margin:0 0 12px"><button data-nav="settings" style="flex:1">⚙ 跟弹设置</button><button data-nav="about" style="flex:1">ℹ 关于</button></div><a href="https://github.com/Ay1444/chuxian-app/releases/latest/download/chuxian.apk" target="_blank" rel="noopener" style="display:block;text-align:center;padding:12px;margin-bottom:12px;border-radius:10px;background:#f4c66a;color:#1a1408;font-weight:600;text-decoration:none;font-size:14px;">📥 下载最新版本</a><div class="sg-stat-grid"><div class="sg-stat"><b data-role="week-time">0 秒</b><span>本周总时长</span></div><div class="sg-stat"><b data-role="history-count">0</b><span>已保存练习记录</span></div></div><h3 class="sg-section-title">最常练 Top 5</h3><div data-role="top-songs"></div><h3 class="sg-section-title">最近 20 条</h3><div data-role="history-list"></div><h3 class="sg-section-title">跟弹准确率曲线</h3><div class="sg-score-chart" data-role="score-chart"></div></div></section>
   <section class="sg-view" data-view="about"><div class="sg-head"><button class="sg-iconbtn" data-nav="mine" aria-label="返回我的">←</button><h2>关于歌曲跟弹</h2></div><div class="sg-scroll"><p class="sg-sub">曲谱负责和弦、段落和数字 MIDI 旋律。所有声音都在本地合成，练习记录也只放在本机。</p><h3 class="sg-section-title">下载最新版</h3><div class="sg-about"><a href="https://github.com/Ay1444/chuxian-app/releases/latest/download/chuxian.apk" target="_blank" rel="noopener" style="display:inline-block;padding:10px 18px;border-radius:10px;background:#f4c66a;color:#1a1408;font-weight:600;text-decoration:none;">📥 下载最新 APK</a><p style="font-size:12px;color:#85808d;margin-top:6px;">Signed Release 包，同签名可直接覆盖安装。</p></div><h3 class="sg-section-title">意见反馈</h3><div class="sg-about"><div class="sg-actions"><a href="mailto:3655944208@qq.com?subject=%E5%BC%B9%E5%A5%8F%E6%A8%A1%E6%8B%9F%E5%99%A8%E5%8F%8D%E9%A6%88" style="display:inline-block;padding:8px 14px;border-radius:8px;background:rgba(74,144,217,.15);color:#4a90d9;text-decoration:none;font-size:13px;">✉️ 邮件反馈</a><a href="sms:17809081452?body=%E5%BC%B9%E5%A5%8F%E6%A8%A1%E6%8B%9F%E5%99%A8%E5%8F%8D%E9%A6%88%EF%BC%9A" style="display:inline-block;padding:8px 14px;border-radius:8px;background:rgba(91,224,138,.15);color:#5be08a;text-decoration:none;font-size:13px;">💬 短信反馈</a></div><p style="font-size:12px;color:#85808d;margin-top:6px;">邮件：3655944208@qq.com　短信：17809081452</p></div><h3 class="sg-section-title">曲谱声明</h3><div class="sg-about">${CHART_NOTICE}</div><h3 class="sg-section-title">歌词声明</h3><div class="sg-about" data-role="lyric-notice-about"></div></div></section>
   <section class="sg-view" data-view="lyrics"><div class="sg-head"><button class="sg-iconbtn" data-action="lyrics-back">←</button><h2>导入或搜索歌词</h2><span class="help-icon sg-help" data-help="song_lyric">?</span></div><div class="sg-scroll"><p class="sg-sub" data-role="lyrics-song"></p><div class="sg-lyric-form"><input type="text" data-role="lyric-title" placeholder="歌名" aria-label="搜索歌名"><input type="text" data-role="lyric-artist" placeholder="歌手" aria-label="搜索歌手"><button type="button" class="sg-advanced-toggle" data-action="toggle-advanced" data-role="advanced-toggle">高级搜索 ▾</button><div class="sg-advanced" data-role="advanced-panel" hidden><input type="search" data-role="lyric-query" placeholder="歌词片段（搜不到歌名时用）" aria-label="歌词片段搜索"></div><button data-action="do-search-lyrics" data-role="search-button">开始搜索</button></div><div class="sg-sub" data-role="lyric-search-status">会先看本机有没有缓存。只有你点搜索，才会联网请求。</div><div data-role="lyric-results"></div><button data-action="fallback-lyrics" data-role="fallback-button" hidden>没找到同步歌词？试试静态歌词兜底</button></div></section>
   <footer class="sg-footer">本工具仅用于乐器练习与个人学习，不提供任何版权音频内容</footer>
@@ -7758,7 +8537,7 @@ function showView(name) {
   if (name === 'mine') renderMine();
   if (name === 'settings') renderSettings();
   if (name === 'lyrics') renderLyricSearch();
-  if (name === 'practice' && S.song) scheduleInstrumentLayout();
+  if (name === 'practice' && S.song) { scheduleInstrumentLayout(); renderScoreHud(); }
   /* v11：右上角悬浮返回按钮，仅在 practice 视图显示 */
   const floatingBack = S.shell.querySelector('.sg-floating-back');
   if (floatingBack) floatingBack.classList.toggle('visible', name === 'practice');
@@ -8611,19 +9390,41 @@ async function importExternalResult(key) {
   }
 }
 
+/* 调性归一化：降号转升号、去掉小调后缀，便于按 12 个调筛选 */
+function normalizeKeyName(key) {
+  if (!key) return '';
+  const flat = { Bb: 'A#', Eb: 'D#', Ab: 'G#', Db: 'C#', Gb: 'F#', Cb: 'B', Fb: 'E' };
+  let k = String(key).trim();
+  k = k.replace(/m(in)?$/i, '');
+  return flat[k] || k;
+}
+
 function renderLibrary() {
   /* 重新渲染前断开上一次的滚动懒加载观察器，避免重复触发 */
   if (S.libraryObserver) { S.libraryObserver.disconnect(); S.libraryObserver = null; }
   const query = S.search.trim().toLocaleLowerCase();
+  const keyFilter = normalizeKeyName(S.keyFilter);
   /* 统一从 getSongLibrary 取数，确保自定义曲目参与搜索和排序 */
   let songs = getSongLibrary().filter((song) => {
     if (S.difficulty && song.difficulty !== S.difficulty) return false;
+    if (keyFilter && normalizeKeyName(song.key) !== keyFilter) return false;
     if (!query) return true;
     return [song.title, song.artist, ...(song.tags || [])].join(' ').toLocaleLowerCase().includes(query);
   });
   songs = songs.slice();
   if (S.sort === 'difficulty') songs.sort((a, b) => a.difficulty - b.difficulty || a.duration - b.duration);
   if (S.sort === 'duration') songs.sort((a, b) => a.duration - b.duration || a.difficulty - b.difficulty);
+  if (S.sort === 'recent') {
+    /* 按最近练习时间倒序；没练过的排最后并保持原顺序 */
+    const lastAt = new Map();
+    (S.history || []).forEach((record) => {
+      if (!record || !record.songId) return;
+      const t = new Date(record.date).getTime();
+      if (!Number.isFinite(t)) return;
+      if (!lastAt.has(record.songId) || t > lastAt.get(record.songId)) lastAt.set(record.songId, t);
+    });
+    songs.sort((a, b) => (lastAt.get(b.id) || 0) - (lastAt.get(a.id) || 0));
+  }
   if (S.sort === 'rating-desc' || S.sort === 'rating-asc') {
     const dir = S.sort === 'rating-desc' ? -1 : 1;
     /* 未评分的曲目统一排最后 */
@@ -11625,6 +12426,7 @@ function renderMine() {
     S.el.topSongs.appendChild(row);
   });
   S.el.historyList.replaceChildren();
+  renderScoreChart();
   if (!S.history.length) {
     S.el.historyList.appendChild(make('div', 'sg-empty', '还没有练习记录，先去曲库挑一首吧。'));
     return;
@@ -11634,7 +12436,10 @@ function renderMine() {
     const row = make('div', 'sg-history-row');
     row.appendChild(make('b', '', song ? song.title : String(record.songId || '未知曲谱')));
     const progress = Number.isFinite(record.progress) ? clamp(record.progress, 0, 100) : 0;
-    row.appendChild(make('span', '', `${formatDuration(record.duration)} · 进度 ${Math.round(progress)}% · ${Number(record.speed) || 1}× · Capo ${Number(record.capo) || 0}`));
+    const accText = Number.isFinite(record.accuracy)
+      ? ` · 准确率 ${Math.round(record.accuracy)}%${Number.isFinite(record.maxCombo) ? ' · 最高连击 ' + record.maxCombo : ''}`
+      : '';
+    row.appendChild(make('span', '', `${formatDuration(record.duration)} · 进度 ${Math.round(progress)}% · ${Number(record.speed) || 1}× · Capo ${Number(record.capo) || 0}${accText}`));
     row.appendChild(make('em', '', typeof record.date === 'string' ? record.date.replace('T', ' ').slice(0, 16) : '时间未知'));
     S.el.historyList.appendChild(row);
   });
@@ -11727,6 +12532,22 @@ async function importBackupFile(file) {
   setTimeout(() => window.location.reload(), 900);
 }
 
+/* ==================== 主题切换（深色默认 / 浅色金+白） ==================== */
+function applyTheme(theme) {
+  const light = theme === 'light';
+  document.body.classList.toggle('theme-light', light);
+  try { localStorage.setItem('chuxian_theme', light ? 'light' : 'dark'); } catch (e) { /* 忽略 */ }
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', light ? '#f6f0e2' : '#1a1408');
+  const sel = S.el && S.el.themeSelect;
+  if (sel) sel.value = light ? 'light' : 'dark';
+  if (S.ready && S.view === 'mine') {
+    try { renderScoreChart(); } catch (e) { /* 忽略 */ }
+  }
+  /* 通知其他模块（如和弦指法图）按新主题重新着色 */
+  try { document.dispatchEvent(new CustomEvent('themechange', { detail: { theme: light ? 'light' : 'dark' } })); } catch (e) { /* 忽略 */ }
+}
+
 function renderSettings() {
   const settings = S.settings;
   S.shell.querySelectorAll('[data-setting]').forEach((input) => {
@@ -11737,6 +12558,7 @@ function renderSettings() {
     else if (key in settings && input.type === 'checkbox') input.checked = Boolean(settings[key]);
     else if (key in settings) input.value = String(settings[key]);
   });
+  if (S.el.themeSelect) S.el.themeSelect.value = document.body.classList.contains('theme-light') ? 'light' : 'dark';
   S.el.initialSpeedValue.textContent = `${(settings.initialSpeed / 100).toFixed(1)}×`;
   S.el.offsetValue.textContent = `${S.offset.toFixed(1)} 秒`;
   ['melodyVolume', 'accompanimentVolume', 'accompanimentReverb', 'melodyReverb'].forEach((key) => {
@@ -11801,14 +12623,181 @@ function savePracticeSession() {
   if (S.playing) pausePlayback();
   savePracticeProgress();
   const progress = S.song.duration ? clamp(S.position / S.song.duration * 100, 0, 100) : 0;
-  S.history.unshift({
+  const record = {
     songId: S.song.id, date: new Date().toISOString(),
     duration: Math.max(0, Math.round(S.session.duration * 10) / 10),
     progress, speed: S.rate, capo: S.capo
-  });
-  S.history = S.history.slice(0, 20);
+  };
+  /* 跟弹准确率：有判定记录才写入，避免空练污染历史曲线 */
+  const sc = S.score;
+  const judged = sc ? sc.hits + sc.misses : 0;
+  if (sc && judged > 0) {
+    record.accuracy = Math.round(sc.hits / judged * 100);
+    record.hits = sc.hits;
+    record.misses = sc.misses;
+    record.maxCombo = sc.maxCombo;
+  }
+  S.history.unshift(record);
+  S.history = S.history.slice(0, 50);
   storageSet(HISTORY_KEY, JSON.stringify(S.history));
   S.session.saved = true;
+}
+
+/* ==================== 跟弹准确率打分：命中率 / 连击 / 历史曲线 ==================== */
+function resetFollowScore() {
+  S.score = { hits: 0, misses: 0, combo: 0, maxCombo: 0, judged: new Set(), wrong: new Set(), scanIdx: 0, lastPos: -1 };
+  renderScoreHud();
+}
+
+function melodyScorableNotes() {
+  if (!S.song || !Array.isArray(S.song.melody)) return [];
+  return S.song.melody.filter((n) => n && !n.rest && Number.isFinite(Number(n.note)));
+}
+
+function scoreAccuracy() {
+  const sc = S.score;
+  if (!sc) return null;
+  const total = sc.hits + sc.misses;
+  return total ? Math.round(sc.hits / total * 100) : null;
+}
+
+function renderScoreHud() {
+  const hud = S.el.scoreHud;
+  if (!hud) return;
+  const sc = S.score;
+  const show = Boolean(S.song && S.view === 'practice' && melodyScorableNotes().length);
+  hud.hidden = !show;
+  if (!show || !sc) return;
+  const acc = scoreAccuracy();
+  if (S.el.scoreAcc) S.el.scoreAcc.textContent = acc === null ? '--' : acc + '%';
+  if (S.el.scoreCombo) S.el.scoreCombo.textContent = String(sc.combo);
+  if (S.el.scoreMax) S.el.scoreMax.textContent = String(sc.maxCombo);
+}
+
+/* 用户弹奏一个音：与当前时间窗内的期望旋律音比对（仅跟弹练习页、播放中生效） */
+function followScoreOnUserNote(midi) {
+  const sc = S.score;
+  if (!sc || !S.song || !S.inModule || S.view !== 'practice' || !S.playing) return;
+  const notes = melodyScorableNotes();
+  if (!notes.length) return;
+  const pos = positionNow();
+  const shift = S.offset || 0;
+  let target = null;
+  for (let i = 0; i < notes.length; i += 1) {
+    const start = notes[i].time + shift;
+    const end = start + Math.max(notes[i].duration || 0.2, 0.2);
+    if (pos >= start - 0.18 && pos <= end + 0.22) {
+      if (!sc.judged.has(notes[i])) { target = notes[i]; break; }
+    }
+  }
+  if (!target) return;
+  if (Number(midi) === Number(target.note)) {
+    sc.judged.add(target);
+    sc.hits += 1;
+    sc.combo += 1;
+    if (sc.combo > sc.maxCombo) sc.maxCombo = sc.combo;
+  } else if (!sc.wrong.has(target)) {
+    /* 音高不对：同一音符只记一次失误，不消费目标音，仍可补对 */
+    sc.wrong.add(target);
+    sc.misses += 1;
+    sc.combo = 0;
+  }
+  renderScoreHud();
+}
+
+/* 播放推进时检查：超过判定窗口仍未弹的音符记为失误 */
+function followScoreTick(position) {
+  const sc = S.score;
+  if (!sc || !S.song || !S.playing || !S.inModule || S.view !== 'practice') return;
+  const notes = melodyScorableNotes();
+  if (!notes.length) return;
+  const shift = S.offset || 0;
+  /* 拖动进度/循环回绕/重新开始：按新位置重建本轮判定起点 */
+  if (position < sc.lastPos - 0.3 || position > sc.lastPos + 0.8) {
+    sc.judged.clear();
+    sc.wrong.clear();
+    sc.scanIdx = 0;
+    while (sc.scanIdx < notes.length) {
+      const end = notes[sc.scanIdx].time + shift + Math.max(notes[sc.scanIdx].duration || 0.2, 0.2);
+      if (end + 0.22 >= position) break;
+      sc.scanIdx += 1;
+    }
+    sc.lastPos = position;
+    return;
+  }
+  sc.lastPos = position;
+  let changed = false;
+  while (sc.scanIdx < notes.length) {
+    const note = notes[sc.scanIdx];
+    const end = note.time + shift + Math.max(note.duration || 0.2, 0.2);
+    if (position <= end + 0.22) break;
+    if (!sc.judged.has(note)) {
+      sc.judged.add(note);
+      sc.misses += 1;
+      sc.combo = 0;
+      changed = true;
+    }
+    sc.scanIdx += 1;
+  }
+  if (changed) renderScoreHud();
+}
+
+/* 我的页：跟弹准确率历史曲线（SVG 折线，最近最多 50 次） */
+function renderScoreChart() {
+  const box = S.el.scoreChart;
+  if (!box) return;
+  box.replaceChildren();
+  const points = S.history
+    .filter((r) => r && typeof r.accuracy === 'number' && Number.isFinite(r.accuracy))
+    .slice(0, 50)
+    .reverse();
+  if (!points.length) {
+    box.appendChild(make('div', 'sc-empty', '完成一次跟弹练习后，这里会画出你的命中率曲线。'));
+    return;
+  }
+  const light = document.body.classList.contains('theme-light');
+  const cGrid = light ? 'rgba(160,111,24,.22)' : 'rgba(255,255,255,.08)';
+  const cLabel = light ? '#8a8172' : '#7f7c8b';
+  const cLine = light ? '#c9902c' : '#f4c66a';
+  const cDotStroke = light ? '#f6f0e2' : '#1a1408';
+  const W = 320, H = 96, padL = 28, padR = 10, padT = 10, padB = 10;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const xAt = (i) => padL + (points.length === 1 ? plotW / 2 : (i / (points.length - 1)) * plotW);
+  const yAt = (v) => padT + (1 - clamp(v, 0, 100) / 100) * plotH;
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', '跟弹准确率历史曲线');
+  const add = (tag, attrs) => {
+    const el = document.createElementNS(ns, tag);
+    Object.keys(attrs).forEach((k) => el.setAttribute(k, attrs[k]));
+    svg.appendChild(el);
+    return el;
+  };
+  [0, 50, 100].forEach((v) => {
+    add('line', { x1: padL, y1: yAt(v), x2: W - padR, y2: yAt(v), stroke: cGrid, 'stroke-width': 1 });
+    const t = add('text', { x: padL - 5, y: yAt(v) + 3, 'text-anchor': 'end', 'font-size': 8, fill: cLabel });
+    t.textContent = v + '%';
+  });
+  if (points.length > 1) {
+    add('polyline', {
+      points: points.map((p, i) => `${xAt(i).toFixed(1)},${yAt(p.accuracy).toFixed(1)}`).join(' '),
+      fill: 'none', stroke: cLine, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round'
+    });
+  }
+  points.forEach((p, i) => {
+    const dot = add('circle', { cx: xAt(i).toFixed(1), cy: yAt(p.accuracy).toFixed(1), r: 2.6, fill: cLine, stroke: cDotStroke, 'stroke-width': 1 });
+    const title = document.createElementNS(ns, 'title');
+    title.textContent = `${p.accuracy}%${p.maxCombo ? ' · 最高连击 ' + p.maxCombo : ''} · ${typeof p.date === 'string' ? p.date.replace('T', ' ').slice(5, 16) : ''}`;
+    dot.appendChild(title);
+  });
+  box.appendChild(svg);
+  const meta = make('div', 'sc-meta');
+  meta.appendChild(make('span', '', `最近 ${points.length} 次`));
+  const last = points[points.length - 1];
+  meta.appendChild(make('span', '', `最新 ${last.accuracy}%${last.maxCombo ? ' · 最高连击 ' + last.maxCombo : ''}`));
+  box.appendChild(meta);
 }
 
 async function openPractice(id) {
@@ -11834,6 +12823,7 @@ async function openPractice(id) {
     releaseAudioElement();
   }
   S.session = { duration: 0, saved: false };
+  resetFollowScore();
   S.loop = false;
   /* Bug-5 修复：切歌时完整重置播放状态 */
   S.follow.loopCount = 0;
@@ -14306,6 +15296,7 @@ function playbackFrame() {
   if (!S.playing || !D.A || !D.A.ctx) return;
   const now = D.A.ctx.currentTime;
   if (!advanceTransport(now)) return;
+  followScoreTick(S.position);
   scheduleAhead(now);
   flushChordUi(now);
   /* 渲染调度层：播放逻辑只置脏，不直调 DOM */
@@ -14328,6 +15319,7 @@ function playbackFrameAudio() {
   if (S.session && S.lastReal > 0) S.session.duration += Math.max(0, performance.now() / 1000 - S.lastReal);
   S.lastReal = performance.now() / 1000;
   S.position = clamp(S.audioElement.currentTime || 0, 0, S.song.duration);
+  followScoreTick(S.position);
   if (S.autoplay && S.buses && D.A && D.A.ctx) {
     scheduleAhead(D.A.ctx.currentTime);
     S.chordUiQueue.length = 0;
@@ -15035,6 +16027,12 @@ function bindEvents() {
       S.sort = input.value;
       S.page = 1;  /* 排序变化时重置到第一页 */
       renderLibrary();
+    } else if (input === S.el.keyFilter) {
+      S.keyFilter = input.value;
+      S.page = 1;
+      renderLibrary();
+    } else if (input === S.el.themeSelect) {
+      applyTheme(input.value);
     } else if (input === S.el.chartFile) {
       const file = input.files && input.files[0];
       importChartFile(file).finally(() => { input.value = ''; });
@@ -15983,6 +16981,8 @@ const Song = {
     else if (kind === 'guitar') Guitar.play(midi, vel);
     else if (kind === 'guzheng') Sound.guzheng(midi, vel);
     MT.capture(kind, midi, vel, null);
+    /* 跟弹准确率打分：仅跟弹练习页播放中生效，其余场景内部直接返回 */
+    followScoreOnUserNote(midi);
   }
 
   /* 力度：触摸点越靠近琴键下方越重（0.3 - 1.0） */
@@ -16340,6 +17340,82 @@ const Song = {
   const ICON_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 12.5h9L17.5 7"/></svg>';
   const ICON_IMPORT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v10m0 0l-4-4m4 4l4-4M4 18h16"/></svg>';
 
+  /* ---------- 录音导出 MP3（128kbps）：lamejs 按需懒加载，离线已缓存 ---------- */
+  function loadLameJS() {
+    if (window.lamejs) return Promise.resolve(window.lamejs);
+    if (loadLameJS._p) return loadLameJS._p;
+    loadLameJS._p = new Promise(function (resolve, reject) {
+      var triedFallback = false;
+      var s = document.createElement('script');
+      s.src = './lame.min.js';
+      s.onload = function () {
+        if (window.lamejs) resolve(window.lamejs);
+        else reject(new Error('lamejs 未就绪'));
+      };
+      s.onerror = function () {
+        /* 根目录 index.html 直接打开时回退到 ./www/lame.min.js */
+        if (!triedFallback) {
+          triedFallback = true;
+          var s2 = document.createElement('script');
+          s2.src = './www/lame.min.js';
+          s2.onload = function () { window.lamejs ? resolve(window.lamejs) : reject(new Error('lamejs 未就绪')); };
+          s2.onerror = function () { loadLameJS._p = null; reject(new Error('lamejs 加载失败')); };
+          document.head.appendChild(s2);
+        } else {
+          loadLameJS._p = null;
+          reject(new Error('lamejs 加载失败'));
+        }
+      };
+      document.head.appendChild(s);
+    });
+    return loadLameJS._p;
+  }
+
+  /* 把 AudioBuffer 编码成 MP3 Blob（分块异步编码，避免长录音阻塞界面） */
+  function encodeMP3FromAudioBuffer(buffer, kbps) {
+    return loadLameJS().then(function (lame) {
+      var channels = Math.min(2, buffer.numberOfChannels || 1);
+      var enc = new lame.Mp3Encoder(channels, buffer.sampleRate, kbps || 128);
+      var left = buffer.getChannelData(0);
+      var right = channels > 1 ? buffer.getChannelData(1) : null;
+      var BLOCK = 1152 * 20;
+      var chunks = [];
+      var i = 0;
+      return new Promise(function (resolve, reject) {
+        function step() {
+          try {
+            var end = Math.min(left.length, i + BLOCK);
+            var n = end - i;
+            var l = new Int16Array(n);
+            for (var k = 0; k < n; k++) {
+              var v = Math.max(-1, Math.min(1, left[i + k]));
+              l[k] = v < 0 ? v * 0x8000 : v * 0x7FFF;
+            }
+            var r = null;
+            if (right) {
+              r = new Int16Array(n);
+              for (var j = 0; j < n; j++) {
+                var vr = Math.max(-1, Math.min(1, right[i + j]));
+                r[j] = vr < 0 ? vr * 0x8000 : vr * 0x7FFF;
+              }
+            }
+            var out = r ? enc.encodeBuffer(l, r) : enc.encodeBuffer(l);
+            if (out.length) chunks.push(new Uint8Array(out));
+            i = end;
+            if (i < left.length) {
+              setTimeout(step, 0);
+            } else {
+              var tail = enc.flush();
+              if (tail.length) chunks.push(new Uint8Array(tail));
+              resolve(new Blob(chunks, { type: 'audio/mpeg' }));
+            }
+          } catch (e) { reject(e); }
+        }
+        step();
+      });
+    });
+  }
+
   /* ---------- 录音模块 ---------- */
   const Rec = {
     state: 'idle',            // idle | rec | stopped
@@ -16590,7 +17666,7 @@ const Song = {
 
         const nm = document.createElement('div');
         nm.className = 'rname';
-        nm.textContent = rec.name + '.wav';
+        nm.textContent = rec.name + '.mp3';
         nm.title = '点击重命名';
         nm.style.cursor = 'pointer';
         nm.addEventListener('click', function () { self.rename(rec); });
@@ -16616,9 +17692,8 @@ const Song = {
         const bDown = document.createElement('button');
         bDown.className = 'rbtn';
         bDown.innerHTML = ICON_DL;
-        bDown.addEventListener('click', function () {
-          downloadBlob(rec.blob, rec.name + '.wav');
-        });
+        bDown.title = '导出 MP3（128kbps）';
+        bDown.addEventListener('click', function () { self.exportMP3(rec, bDown); });
 
         const bImp = document.createElement('button');
         bImp.className = 'rbtn imp';
@@ -16668,6 +17743,30 @@ const Song = {
         setModule('multi');
       } catch (e) {
         toast('音频解码失败');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    },
+
+    /* 导出为 MP3（128kbps）：先解码 WAV，再 lamejs 编码；失败回退原 WAV */
+    async exportMP3(rec, btn) {
+      if (btn) btn.disabled = true;
+      toast('正在压缩为 MP3（128kbps）…');
+      try {
+        const ac = A.ensure();
+        if (!ac) throw new Error('当前浏览器不支持 Web Audio');
+        const ab = await rec.blob.arrayBuffer();
+        const buf = await new Promise(function (resolve, reject) {
+          const p = ac.decodeAudioData(ab, resolve, reject);
+          if (p && p.then) p.then(resolve).catch(reject);
+        });
+        const mp3 = await encodeMP3FromAudioBuffer(buf, 128);
+        downloadBlob(mp3, rec.name + '.mp3');
+        toast('已导出 MP3：' + rec.name + '.mp3');
+      } catch (e) {
+        console.warn('MP3 导出失败，回退 WAV', e);
+        downloadBlob(rec.blob, rec.name + '.wav');
+        toast('MP3 编码失败，已回退导出 WAV');
       } finally {
         if (btn) btn.disabled = false;
       }
@@ -16776,6 +17875,92 @@ const Song = {
     return root + (suffix === undefined ? type : suffix);
   }
 
+  /* —— 吉他和弦指法图（SVG 六弦四品，内置常用指法 + 自动推导兜底）—— */
+  const COMMON_CHORDS = ['C', 'G', 'Am', 'F', 'Em', 'Dm', 'D', 'A', 'E', 'Bm', 'G7', 'C7', 'Am7', 'Dm7', 'Fmaj7'];
+
+  function chordDiagramSVG(name, showName) {
+    const f = FINGERINGS[name] || fingeringFor(name);
+    if (!f || !Array.isArray(f.frets)) return '';
+    const light = document.body.classList.contains('theme-light');
+    const cGrid = light ? 'rgba(160,111,24,.5)' : 'rgba(244,198,106,.45)';
+    const cNut = light ? '#c9902c' : '#f4c66a';
+    const cName = light ? '#5a4a2c' : '#e8ddc6';
+    const cMute = light ? '#8a8172' : '#8b879a';
+    const cOpen = light ? '#5a4a2c' : '#c9c2cf';
+    const W = 120, H = showName ? 118 : 104;
+    const left = 20, right = 86;
+    const top = 16, bottom = top + 4 * 20;
+    const strW = (right - left) / 5;
+    const fretH = (bottom - top) / 4;
+    const frets = f.frets;
+    const fingers = f.fingers || [];
+    let maxFret = 0;
+    frets.forEach(function (fr) { if (fr > maxFret) maxFret = fr; });
+    const base = maxFret > 4 ? maxFret - 3 : 1;
+    let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + name + ' 和弦指法图">';
+    s += '<defs><linearGradient id="gcdg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0c6"/><stop offset="0.6" stop-color="#edbc58"/><stop offset="1" stop-color="#bd8527"/></linearGradient></defs>';
+    for (let i = 0; i < 6; i++) {
+      const x = left + i * strW;
+      s += '<line x1="' + x + '" y1="' + top + '" x2="' + x + '" y2="' + bottom + '" stroke="' + cGrid + '" stroke-width="1"/>';
+    }
+    for (let k = 0; k <= 4; k++) {
+      const y = top + k * fretH;
+      const nut = (k === 0 && base === 1);
+      s += '<line x1="' + left + '" y1="' + y + '" x2="' + right + '" y2="' + y + '" stroke="' + (nut ? cNut : cGrid) + '" stroke-width="' + (nut ? 3 : 1) + '"/>';
+    }
+    frets.forEach(function (fr, i) {
+      const x = left + i * strW;
+      if (fr < 0) {
+        s += '<text x="' + x + '" y="' + (top - 5) + '" text-anchor="middle" font-size="11" fill="' + cMute + '">×</text>';
+      } else if (fr === 0) {
+        s += '<circle cx="' + x + '" cy="' + (top - 9) + '" r="3.6" fill="none" stroke="' + cOpen + '" stroke-width="1.3"/>';
+      } else {
+        const rel = fr - base;
+        const cy = top + rel * fretH + fretH / 2;
+        s += '<circle cx="' + x + '" cy="' + cy + '" r="6.4" fill="url(#gcdg)" stroke="#8a5f1c" stroke-width="0.8"/>';
+        const fg = fingers[i];
+        if (fg) s += '<text x="' + x + '" y="' + (cy + 3.2) + '" text-anchor="middle" font-size="8.5" font-weight="700" fill="#2b1d08">' + fg + '</text>';
+      }
+    });
+    if (base > 1) {
+      s += '<text x="' + (right + 4) + '" y="' + (top + 10) + '" font-size="8" fill="' + cMute + '">' + base + '品</text>';
+    }
+    if (showName) {
+      s += '<text x="' + (W / 2) + '" y="' + (H - 4) + '" text-anchor="middle" font-size="12" font-weight="600" fill="' + cName + '">' + name + '</text>';
+    }
+    s += '</svg>';
+    return s;
+  }
+
+  function renderChordDiagram() {
+    const box = $('chDiagram');
+    if (!box) return;
+    const name = chordName(state.chordRoot, state.chordType);
+    const svg = chordDiagramSVG(name, false);
+    box.innerHTML = svg || '<div class="gcd-empty">该和弦暂无指法图</div>';
+  }
+
+  function renderCommonChordCards() {
+    const box = $('chCommon');
+    if (!box) return;
+    box.innerHTML = '';
+    COMMON_CHORDS.forEach(function (name) {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'chcommon-card';
+      card.dataset.chord = name;
+      card.innerHTML = chordDiagramSVG(name, true);
+      card.addEventListener('click', function () {
+        const parsed = parseChord(name);
+        state.chordRoot = parsed.root;
+        state.chordType = parsed.type;
+        updateChordUI();
+        strumChord(state.chordRoot, state.chordType, state.chordMode);
+      });
+      box.appendChild(card);
+    });
+  }
+
   function updateChordUI() {
     document.querySelectorAll('#rootRow .chip').forEach(function (b) {
       b.classList.toggle('on', b.dataset.root === state.chordRoot);
@@ -16791,6 +17976,7 @@ const Song = {
     document.querySelectorAll('.chmodes button').forEach(function (b) {
       b.classList.toggle('on', b.dataset.mode === state.chordMode);
     });
+    renderChordDiagram();
   }
 
   function strumChord(root, type, mode) {
@@ -16833,7 +18019,7 @@ const Song = {
   function parseChord(name) {
     const m = /^([A-G]#?)(.*)$/.exec(name);
     const suf = m[2];
-    const type = suf === '' ? 'maj' : suf === 'm' ? 'min' : suf;
+    const type = suf === '' ? 'maj' : suf === 'm' ? 'min' : suf === 'm7' ? 'min7' : suf;
     return { root: m[1], type: CHORDS[type] ? type : 'maj' };
   }
 
@@ -16969,6 +18155,7 @@ const Song = {
     });
 
     updateChordUI();
+    renderCommonChordCards();
     updateTimbreHint();
   }
 
@@ -21009,6 +22196,72 @@ const Song = {
       $('mtnPrepBtn').classList.toggle('on', this.prep);
       $('mtnFlashBtn').classList.toggle('on', this.flash);
       $('mtnVibBtn').classList.toggle('on', this.vib);
+      this.buildMini();
+      this.miniDots();
+      this.syncMini();
+    },
+
+    /* —— 迷你节拍器（演奏页 / 跟弹页内嵌）：与完整节拍器共用状态与引擎 —— */
+    miniInstances() {
+      return [].slice.call(document.querySelectorAll('[data-mini-metro]'));
+    },
+
+    buildMini() {
+      const self = this;
+      this.miniInstances().forEach(function (box) {
+        const q = function (k) { return box.querySelector('[data-mm="' + k + '"]'); };
+        const play = q('play');
+        const minus = q('minus');
+        const plus = q('plus');
+        if (play) play.addEventListener('click', function () {
+          if (self.playing) self.pause(); else self.start();
+        });
+        if (minus) {
+          minus.addEventListener('click', function () { self.setBpm(self.bpm - 1); });
+          self.hold(minus, -1);
+        }
+        if (plus) {
+          plus.addEventListener('click', function () { self.setBpm(self.bpm + 1); });
+          self.hold(plus, 1);
+        }
+      });
+    },
+
+    miniDots() {
+      const beats = this.beats;
+      this.miniInstances().forEach(function (box) {
+        const dots = box.querySelector('[data-mm="dots"]');
+        if (!dots) return;
+        dots.innerHTML = '';
+        for (let i = 0; i < beats; i++) {
+          const d = document.createElement('span');
+          d.className = 'mm-dot' + (i === 0 ? ' first' : '');
+          dots.appendChild(d);
+        }
+      });
+    },
+
+    miniPaint(idx) {
+      this.miniInstances().forEach(function (box) {
+        const dots = box.querySelector('[data-mm="dots"]');
+        if (!dots) return;
+        for (let i = 0; i < dots.children.length; i++) dots.children[i].classList.toggle('on', i === idx);
+      });
+    },
+
+    syncMini() {
+      const playing = this.playing;
+      const bpm = this.bpm;
+      this.miniInstances().forEach(function (box) {
+        const play = box.querySelector('[data-mm="play"]');
+        if (play) {
+          play.classList.toggle('on', playing);
+          play.innerHTML = playing ? MTN_PAUSE_ICON : MTN_PLAY_ICON;
+          play.setAttribute('aria-label', playing ? '暂停节拍器' : '播放节拍器');
+        }
+        const b = box.querySelector('[data-mm="bpm"]');
+        if (b) b.textContent = bpm;
+      });
     },
 
     saveSettings() {
@@ -21091,11 +22344,13 @@ const Song = {
         d.className = 'mtn-dot' + (i === 0 ? ' first' : '');
         box.appendChild(d);
       }
+      this.miniDots();
     },
 
     paintDots(idx) {
       const list = $('mtnDots').children;
       for (let i = 0; i < list.length; i++) list[i].classList.toggle('on', i === idx);
+      this.miniPaint(idx);
     },
 
     setBpm(v) {
@@ -21104,6 +22359,7 @@ const Song = {
       this.bpm = v;
       $('mtnBpm').textContent = v;
       $('mtnBpmInput').value = v;
+      this.syncMini();
       this.markFavs();
       this.saveSettings();
       if (changed && this.playing) this.restart();
@@ -21165,6 +22421,7 @@ const Song = {
       b.classList.toggle('on', on);
       b.innerHTML = on ? MTN_PAUSE_ICON : MTN_PLAY_ICON;
       b.setAttribute('aria-label', on ? '暂停' : '播放');
+      this.syncMini();
     },
 
     /* 提前 100ms 用 AudioContext 时钟精确排音 */
@@ -21347,9 +22604,11 @@ const Song = {
      11. 音准检测
      ===================================================================== */
   const TUN_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+  /* A4 标准音基准频率（可在调音器里调整，默认 440Hz，本地记忆） */
+  let TUN_A4 = 440;
 
   function tunFreqToNote(freq) {
-    const noteNum = 12 * (Math.log(freq / 440) / Math.log(2)) + 69;
+    const noteNum = 12 * (Math.log(freq / TUN_A4) / Math.log(2)) + 69;
     const rounded = Math.round(noteNum);
     const cents = (noteNum - rounded) * 100;
     return {
@@ -21361,7 +22620,7 @@ const Song = {
   }
 
   function tunMidiFreq(midi) {
-    return 440 * Math.pow(2, (midi - 69) / 12);
+    return TUN_A4 * Math.pow(2, (midi - 69) / 12);
   }
 
   const Tuner = {
@@ -21390,6 +22649,10 @@ const Song = {
     monOsc: null,
     monGain: null,
     denied: false,
+    refOn: false,
+    refOsc: null,
+    refGain: null,
+    refCtx: null,
 
     init() {
       const self = this;
@@ -21405,6 +22668,18 @@ const Song = {
         self.muted = !self.muted;
         this.classList.toggle('on', self.muted);
         self.updateMonitor();
+      });
+
+      /* 标准音 A4 调节 + 播放 */
+      this.loadA4();
+      this.syncA4UI();
+      $('tunA4Minus').addEventListener('click', function () { self.setA4(TUN_A4 - 1); });
+      $('tunA4Plus').addEventListener('click', function () { self.setA4(TUN_A4 + 1); });
+      $('tunRefBtn').addEventListener('click', function () { self.toggleRef(); });
+      $('tunRefPresets').addEventListener('click', function (e) {
+        const btn = e.target.closest('button[data-a4]');
+        if (!btn) return;
+        self.setA4(parseFloat(btn.dataset.a4));
       });
 
       this.buildKeys();
@@ -21560,7 +22835,91 @@ const Song = {
       this.denied = true;
     },
 
+    /* —— 标准音播放（A4 可调，默认 440Hz）—— */
+    loadA4() {
+      try {
+        const v = parseFloat(localStorage.getItem('touchstring.tuner.a4'));
+        if (Number.isFinite(v) && v >= 410 && v <= 470) TUN_A4 = Math.round(v * 10) / 10;
+      } catch (e) { /* 忽略 */ }
+    },
+
+    syncA4UI() {
+      const label = (Math.round(TUN_A4 * 10) % 10 === 0 ? String(Math.round(TUN_A4)) : TUN_A4.toFixed(1)) + ' Hz';
+      const el = $('tunA4Val');
+      if (el) el.textContent = label;
+      [].forEach.call($('tunRefPresets').children, function (c) {
+        c.classList.toggle('on', parseFloat(c.dataset.a4) === TUN_A4);
+      });
+      const btn = $('tunRefBtn');
+      if (btn) {
+        btn.classList.toggle('on', this.refOn);
+        btn.textContent = this.refOn ? '⏹ 停止标准音' : '▶ 播放标准音';
+      }
+    },
+
+    setA4(v) {
+      v = Math.max(410, Math.min(470, Math.round(v * 10) / 10));
+      TUN_A4 = v;
+      try { localStorage.setItem('touchstring.tuner.a4', String(v)); } catch (e) { /* 忽略 */ }
+      this.syncA4UI();
+      if (this.mode === 'target') this.syncTarget();
+      /* 正在播放时实时换频 */
+      if (this.refOn) this.startRefTone();
+    },
+
+    toggleRef() {
+      if (this.refOn) this.stopRefTone();
+      else this.startRefTone();
+    },
+
+    startRefTone() {
+      const ac = A.ensure();
+      if (!ac) { toast('当前浏览器不支持 Web Audio'); return; }
+      if (ac.state !== 'running' && ac.resume) {
+        try { ac.resume(); } catch (e) { /* 忽略 */ }
+      }
+      this.stopRefTone(true);
+      const freq = this.mode === 'target' ? this.targetFreq() : TUN_A4;
+      const osc = ac.createOscillator();
+      const g = ac.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      const t = ac.currentTime;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(0.22, t + 0.04);
+      osc.connect(g);
+      g.connect(A.bus || ac.destination);
+      osc.start();
+      this.refCtx = ac;
+      this.refOsc = osc;
+      this.refGain = g;
+      this.refOn = true;
+      this.syncA4UI();
+    },
+
+    stopRefTone(silent) {
+      if (this.refOsc) {
+        try {
+          const ac = this.refCtx;
+          if (ac && this.refGain) {
+            const t = ac.currentTime;
+            this.refGain.gain.cancelScheduledValues(t);
+            this.refGain.gain.setValueAtTime(this.refGain.gain.value || 0.0001, t);
+            this.refGain.gain.linearRampToValueAtTime(0.0001, t + 0.05);
+            this.refOsc.stop(t + 0.07);
+          } else {
+            this.refOsc.stop();
+          }
+        } catch (e) { /* 忽略 */ }
+        this.refOsc = null;
+        this.refGain = null;
+      }
+      this.refOn = false;
+      if (!silent) this.syncA4UI();
+    },
+
     stop() {
+      this.stopRefTone();
       if (!this.running) {
         if (this.ac) { try { this.ac.close(); } catch (e) { /* 忽略 */ } }
         this.ac = null;
@@ -24331,7 +25690,10 @@ const Song = {
     if (m === 'piano') PR.layout();
     if (m === 'tuner') { Tuner.drawDial(Tuner.cents, Tuner.zone); Tuner.drawWave(); }
     if (m === 'song') Song.enter();
-    if (m !== 'metro') Metro.pause();
+    /* 节拍器与演奏/跟弹页联动：切到练习页保持运行，录音/音准/听辨时暂停避免串音 */
+    if (m === 'rec' || m === 'tuner' || m === 'ear') Metro.pause();
+    const mmPlay = $('miniMetroPlay');
+    if (mmPlay) mmPlay.hidden = (m !== 'play');
     if (m !== 'tuner') Tuner.stop();
     if (m !== 'ear') Ear.stopAll();
     if (m !== 'ear') IV.stopAll();
@@ -24404,6 +25766,10 @@ const Song = {
   window.addEventListener('resize', syncTabMenu);
 
   buildAll();
+  document.addEventListener('themechange', function () {
+    try { renderChordDiagram(); renderCommonChordCards(); } catch (e) { /* 忽略 */ }
+  });
+  applyTheme(localStorage.getItem('chuxian_theme') === 'light' ? 'light' : 'dark');
   Guitar.init();
   buildChordUI();
   MT.init();
