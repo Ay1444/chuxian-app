@@ -12443,10 +12443,74 @@ function renderMine() {
 }
 
 /* ========== MODULE: 数据管理（导出/导入全应用配置） ==========
-   导出：所有 localStorage 键值 + 自定义歌曲 + 每首歌的 melody/fingering/analysis（IndexedDB）。 */
+   导出：所有 localStorage 键值 + 自定义歌曲 + 每首歌的 melody/fingering/analysis（IndexedDB）
+        + 听辨成绩（和弦/音程/节奏）+ 练习时长统计 + 打卡日期 + 多 MIDI 融合历史。 */
+
+/* 派生「每日练习秒数」与「打卡日期」：基于跟弹练习历史（S.history） */
+function buildPracticeStats() {
+  const list = Array.isArray(S.history) ? S.history : [];
+  const perDay = {};   /* YYYY-MM-DD -> 秒数 */
+  let totalSeconds = 0;
+  let sessionCount = 0;
+  list.forEach((rec) => {
+    if (!rec || typeof rec.date !== 'string') return;
+    const seconds = Number.isFinite(rec.duration) ? Math.max(0, rec.duration) : 0;
+    const day = rec.date.slice(0, 10); /* YYYY-MM-DD */
+    if (!day) return;
+    perDay[day] = (perDay[day] || 0) + seconds;
+    totalSeconds += seconds;
+    sessionCount += 1;
+  });
+  const checkinDates = Object.keys(perDay).sort();
+  return { perDay, totalSeconds, sessionCount, checkinDates };
+}
+
+/* 读回三类听辨历史（和弦/音程/节奏），失败返回空数组 */
+function safeReadJSON(key, fallback) {
+  try {
+    const raw = globalThis.localStorage && globalThis.localStorage.getItem(key);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : fallback;
+  } catch { return fallback; }
+}
+
+function buildEarTrainingStats() {
+  return {
+    chord: safeReadJSON('touchstring.ear.history', []),
+    interval: safeReadJSON('touchstring.interval.history', []),
+    rhythm: safeReadJSON('touchstring.rhythm.history', [])
+  };
+}
+
+/* 多 MIDI 融合历史：当前模块未持久化到 localStorage（结果仅渲染到页面），
+   此处在导出时显式留个空数组占位；若未来引入持久化键，自动纳入打包。 */
+function buildFusionHistory() {
+  try {
+    const storage = globalThis.localStorage;
+    if (!storage) return [];
+    const candidates = ['touchstring.fusion.history', 'chuxian.fusion.history'];
+    for (const key of candidates) {
+      const raw = storage.getItem(key);
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        } catch { /* 忽略坏数据 */ }
+      }
+    }
+  } catch { /* 读取失败不阻塞 */ }
+  return [];
+}
+
 async function exportBackup() {
-  const payload = { app: 'touchstring', version: 1, exportedAt: new Date().toISOString(), localStorage: {} };
-  /* 1. 全部 localStorage 键值 */
+  const payload = {
+    app: 'touchstring',
+    version: 2,
+    exportedAt: new Date().toISOString(),
+    localStorage: {}
+  };
+  /* 1. 全部 localStorage 键值（保证所有键都被整体打包，不依赖白名单） */
   try {
     const storage = globalThis.localStorage;
     if (storage) {
@@ -12468,9 +12532,20 @@ async function exportBackup() {
     try { entry.analysis = await audioDBGetAnalysis(song.id); } catch { /* 忽略 */ }
     payload.songData.push(entry);
   }
+  /* 4. 练习时长统计 + 打卡日期（结构化字段，便于在文本编辑器中直接看到） */
+  payload.practiceStats = buildPracticeStats();
+  /* 5. 听辨成绩（和弦/音程/节奏 三类历史） */
+  payload.earTraining = buildEarTrainingStats();
+  /* 6. 多 MIDI 融合历史（若有） */
+  payload.fusionHistory = buildFusionHistory();
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-  const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-  const filename = `touchstring-backup-${stamp}.json`;
+  const now = new Date();
+  const stamp = [
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, '0'),
+    String(now.getDate()).padStart(2, '0')
+  ].join('');
+  const filename = `chuxian-backup-${stamp}.json`;
   const url = URL.createObjectURL(blob);
   try {
     const a = document.createElement('a');
@@ -12501,7 +12576,7 @@ async function importBackupFile(file) {
     showToast('这不是有效的触弦配置备份文件', 'error');
     return;
   }
-  const ok = window.confirm('导入将覆盖当前所有数据，确定继续？');
+  const ok = window.confirm('导入将覆盖当前所有数据，导入后需刷新页面，是否继续？');
   if (!ok) return;
   try {
     const storage = globalThis.localStorage;
